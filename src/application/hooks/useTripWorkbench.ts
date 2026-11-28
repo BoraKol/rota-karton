@@ -486,6 +486,36 @@ export function useTripWorkbench({
       targetDayNumber: number,
       targetIndex: number,
     ) => {
+      const current = latestTripRef.current;
+      const currentSource = current.days.find(
+        (d) => d.dayNumber === sourceDayNumber,
+      );
+      const currentTarget = current.days.find(
+        (d) => d.dayNumber === targetDayNumber,
+      );
+      if (!currentSource || !currentTarget) return;
+
+      const currentSourceIdx = currentSource.stops.findIndex(
+        (s) => s.id === stopId,
+      );
+      if (currentSourceIdx === -1) return;
+
+      const targetLengthAfterRemoval =
+        sourceDayNumber === targetDayNumber
+          ? currentTarget.stops.length - 1
+          : currentTarget.stops.length;
+      const effectiveTargetIdx = Math.max(
+        0,
+        Math.min(targetIndex, targetLengthAfterRemoval),
+      );
+
+      if (
+        sourceDayNumber === targetDayNumber &&
+        effectiveTargetIdx === currentSourceIdx
+      ) {
+        return;
+      }
+
       setTrip((prev) => {
         const sourceDay = prev.days.find((d) => d.dayNumber === sourceDayNumber);
         if (!sourceDay) return prev;
@@ -766,6 +796,7 @@ export function useTripWorkbench({
 
   const addCustomPackingItem = useCallback(
     (name: string, category: PackingCategory, quantity: number) => {
+      const safeQty = Math.min(99, Math.max(1, Math.round(quantity) || 1));
       setTrip((prev) => ({
         ...prev,
         packingItems: [
@@ -774,7 +805,7 @@ export function useTripWorkbench({
             id: generateEntityId('custom'),
             name,
             category,
-            quantity,
+            quantity: safeQty,
             checked: false,
             isCustom: true,
           },

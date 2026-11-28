@@ -306,6 +306,7 @@ export function TripMap({
       if (prevEntry) {
         prevEntry.marker.setIcon(createPinIcon(prevEntry.pin, false));
         prevEntry.marker.setZIndexOffset(0);
+        prevEntry.marker.closePopup();
       }
     }
 
@@ -315,6 +316,7 @@ export function TripMap({
     const nextEntry = markersByStopIdRef.current.get(selectedStopId);
     if (!nextEntry) return;
 
+    map.invalidateSize({ animate: false });
     nextEntry.marker.setIcon(createPinIcon(nextEntry.pin, true));
     nextEntry.marker.setZIndexOffset(500);
     map.flyTo(nextEntry.marker.getLatLng(), Math.max(map.getZoom(), 15), {
@@ -485,8 +487,7 @@ export function TripMap({
                 className="inline-flex items-center gap-1 h-full px-2 sm:px-2.5 text-xs font-medium text-[#18181B] hover:text-[#1E4D3B] hover:bg-[#FAF8F5] disabled:opacity-35 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span className="hidden xs:inline">Önceki</span>
-                <span className="hidden sm:inline"> Gün</span>
+                <span className="hidden sm:inline">Önceki Gün</span>
               </button>
               <span aria-hidden="true" className="w-px h-4 bg-[#E5E0D8] shrink-0" />
               <button
@@ -502,8 +503,7 @@ export function TripMap({
                 aria-label="Sonraki Gün"
                 className="inline-flex items-center gap-1 h-full px-2 sm:px-2.5 text-xs font-medium text-[#18181B] hover:text-[#1E4D3B] hover:bg-[#FAF8F5] disabled:opacity-35 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
               >
-                <span className="hidden xs:inline">Sonraki</span>
-                <span className="hidden sm:inline"> Gün</span>
+                <span className="hidden sm:inline">Sonraki Gün</span>
                 <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               </button>
             </div>

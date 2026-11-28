@@ -118,6 +118,14 @@ export default function App() {
     }
   }, [signOut]);
 
+  const handleSelectStopFromTimeline = useCallback(
+    (stopId: string) => {
+      workbench.setSelectedStopId(stopId);
+      setMobilePane((prev) => (prev === 'list' ? 'both' : prev));
+    },
+    [workbench],
+  );
+
   if (!authReady) {
     return (
       <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center text-[#57534E]">
@@ -161,7 +169,8 @@ export default function App() {
         onChangeView={workbench.setActiveView}
         onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
         onSaveToCloud={() => void handleManualCloudSave()}
-        onOpenAuthLanding={() => setIsWorkspaceAuthOpen(true)}
+        onOpenAuthModal={() => setIsWorkspaceAuthOpen(true)}
+        onBackToLanding={() => setGuestWorkbenchOpen(false)}
         onCopyShareLink={() => void workbench.copyShareLink()}
         onOpenSetupModal={() => {
           workbench.setSetupExternalError(null);
@@ -248,13 +257,14 @@ export default function App() {
                 }`}
               >
                 <ItineraryTimeline
+                  key={workbench.trip.id}
                   city={workbench.trip.city}
                   days={workbench.trip.days}
                   transportMode={workbench.trip.transportMode}
                   selectedStopId={workbench.selectedStopId}
                   swappingStopId={workbench.swappingStopId}
                   activeDayFilter={workbench.activeDayFilter}
-                  onSelectStop={workbench.setSelectedStopId}
+                  onSelectStop={handleSelectStopFromTimeline}
                   onMoveStop={workbench.moveStop}
                   onOptimizeDayRoute={workbench.optimizeDayRoute}
                   onSwapStop={(dayNum, stop) =>

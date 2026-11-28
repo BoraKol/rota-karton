@@ -4,7 +4,6 @@ import {
   doc,
   getDoc,
   onSnapshot,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -147,7 +146,6 @@ export class FirestoreTripRepository implements ITripRepositoryPort {
     const q = query(
       collection(this.runtime.db, 'users', userId, 'trips'),
       where('ownerId', '==', userId),
-      orderBy('updatedAt', 'desc'),
     );
 
     return onSnapshot(
@@ -192,6 +190,7 @@ export class FirestoreTripRepository implements ITripRepositoryPort {
             updatedAtIso,
           };
         });
+        records.sort((a, b) => b.updatedAtIso.localeCompare(a.updatedAtIso));
         onTrips(records);
       },
       (error) => {

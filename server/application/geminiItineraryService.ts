@@ -14,6 +14,17 @@ function getGeminiClient(): { ai: GoogleGenAI; model: string } {
   };
 }
 
+/**
+ * Only Gemini 3+ models accept `thinkingConfig.thinkingLevel`; Gemini 2.x rejects it with 400.
+ */
+export function buildThinkingConfig(
+  model: string,
+): { thinkingConfig?: { thinkingLevel: ThinkingLevel } } {
+  return /^gemini-[3-9]/i.test(model.trim())
+    ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+    : {};
+}
+
 const STOP_SCHEMA = {
   type: Type.OBJECT,
   properties: {
@@ -119,7 +130,7 @@ export async function organizeItineraryOnServer(
     config: {
       systemInstruction:
         'Sen RotaKarton için çalışan titiz, sıfır-halüsinasyonlu bir Türkçe seyahat rota düzenleyicisisin. ÖNCE kullanıcının girdiği ulaşım, tempo, tema ve notları denetle: Eğer bu parametrelerden herhangi biri gerçekçi bir Türkiye şehir gezisiyle tamamen alakasız, saçma, anlamsız, kurgusal/imkansız veya alakasız bir konuysa (örn. fantastik ulaşım aracı, rastgele harf dizisi, seyahat dışı konu), KESİNLİKLE uydurma rota oluşturma; `isValidRequest: false`, `days: []` döndür ve `rejectionReason` alanına hangi parametrenin neden uygun olmadığını ve yerine ne yazılabileceğini nazik, net Türkçe ile yaz. Parametreler gerçekçi ve uygunsa `isValidRequest: true`, `rejectionReason: ""` döndür ve tüm metinleri doğal Türkçe ile yaz. ASLA enlem/boylam koordinatı üretme. ASLA hayali mekan adı yazma; yalnızca OpenStreetMap üzerinde gerçekten bulunan resmi veya bilinen mekan, meydan, park, müze, semt veya işletme adlarını kullan. Her durak için osmSearchQuery alanına "Resmi Mekan Adı, Şehir" formatını yaz. Kısa ipucu (shortTip) en fazla 1-2 cümle, pratik ve klişesiz olsun.',
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      ...buildThinkingConfig(model),
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,
@@ -256,7 +267,7 @@ export async function swapStopOnServer(
     config: {
       systemInstruction:
         'Sen RotaKarton için tek durak alternatifi üreten bir Türkçe seyahat asistanısın. ASLA koordinat üretme, ASLA uydurma mekan adı verme. Yalnızca gerçek, bilinen ve OSM Nominatim ile aranabilecek tek bir durak döndür.',
-      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      ...buildThinkingConfig(model),
       responseMimeType: 'application/json',
       responseSchema: STOP_SCHEMA,
     },

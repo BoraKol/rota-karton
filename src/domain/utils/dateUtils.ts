@@ -1,3 +1,5 @@
+import type { Season } from '../entities/trip';
+
 /**
  * Cached Intl.DateTimeFormat singletons & pure date/duration helpers (DRY + zero GC churn).
  */
@@ -30,21 +32,41 @@ export function isIsoDateString(value: unknown): value is string {
   return typeof value === 'string' && ISO_DATE_REGEX.test(value.trim());
 }
 
-export function getTodayIsoDate(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
+function formatLocalIsoDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
 
+export function getTodayIsoDate(): string {
+  return formatLocalIsoDate(new Date());
+}
+
 export function computeIsoEndDate(startDate: string, daysCount: number): string {
-  const base = ISO_DATE_REGEX.test(startDate)
+  const parsed = ISO_DATE_REGEX.test(startDate)
     ? new Date(`${startDate}T12:00:00`)
     : new Date();
+  const base = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
   const safeDays = Math.max(1, Math.min(14, Math.round(daysCount) || 1));
   base.setDate(base.getDate() + (safeDays - 1));
-  return base.toISOString().slice(0, 10);
+  return formatLocalIsoDate(base);
+}
+
+/**
+ * Infers the Northern Hemisphere / Turkey travel season from a YYYY-MM-DD date string.
+ */
+export function inferSeasonFromIsoDate(isoDate?: string): Season {
+  const candidate =
+    isoDate && ISO_DATE_REGEX.test(isoDate)
+      ? new Date(`${isoDate}T12:00:00`)
+      : new Date();
+  const date = Number.isNaN(candidate.getTime()) ? new Date() : candidate;
+  const month = date.getMonth() + 1; // 1–12
+  if (month === 12 || month <= 2) return 'Kış';
+  if (month <= 5) return 'İlkbahar';
+  if (month <= 8) return 'Yaz';
+  return 'Sonbahar';
 }
 
 export function formatTripDateRangeTr(

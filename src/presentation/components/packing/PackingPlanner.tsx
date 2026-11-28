@@ -89,7 +89,11 @@ export function PackingPlanner({
   const handleAddCustom = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customName.trim()) return;
-    onAddCustomItem(customName.trim(), customCategory, Math.max(1, customQty));
+    onAddCustomItem(
+      customName.trim(),
+      customCategory,
+      Math.min(99, Math.max(1, Math.round(customQty) || 1)),
+    );
     setCustomName('');
     setCustomQty(1);
   };
@@ -347,7 +351,9 @@ export function PackingPlanner({
               max={99}
               value={customQty}
               onChange={(e) =>
-                setCustomQty(Math.max(1, Number(e.target.value) || 1))
+                setCustomQty(
+                  Math.min(99, Math.max(1, Math.round(Number(e.target.value) || 1))),
+                )
               }
               className="w-16 px-2.5 py-2 text-xs font-mono-tabular bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg"
             />
@@ -466,8 +472,9 @@ export function PackingPlanner({
                           <button
                             type="button"
                             aria-label={`${item.name} adedini artır`}
+                            disabled={item.quantity >= 99}
                             onClick={() => onChangeQuantity(item.id, 1)}
-                            className="w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center text-[#57534E] hover:text-[#18181B] cursor-pointer"
+                            className="w-7 h-7 sm:w-6 sm:h-6 flex items-center justify-center text-[#57534E] hover:text-[#18181B] disabled:opacity-30 cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
                           </button>

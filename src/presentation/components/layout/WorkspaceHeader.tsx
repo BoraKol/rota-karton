@@ -4,6 +4,7 @@ import {
   Compass,
   FileText,
   FolderOpen,
+  Home,
   Loader2,
   LogIn,
   LogOut,
@@ -22,7 +23,8 @@ interface WorkspaceHeaderProps {
   onChangeView: (view: WorkspaceView) => void;
   onOpenSavedDrawer: () => void;
   onSaveToCloud: () => void;
-  onOpenAuthLanding: () => void;
+  onOpenAuthModal: () => void;
+  onBackToLanding: () => void;
   onCopyShareLink: () => void;
   onOpenSetupModal: () => void;
   onSignOut: () => void;
@@ -63,7 +65,8 @@ export function WorkspaceHeader({
   onChangeView,
   onOpenSavedDrawer,
   onSaveToCloud,
-  onOpenAuthLanding,
+  onOpenAuthModal,
+  onBackToLanding,
   onCopyShareLink,
   onOpenSetupModal,
   onSignOut,
@@ -75,7 +78,14 @@ export function WorkspaceHeader({
           {/* Brand Wordmark */}
           <button
             type="button"
-            onClick={() => onChangeView('route')}
+            onClick={() => {
+              if (!authUser) {
+                onBackToLanding();
+              } else {
+                onChangeView('route');
+              }
+            }}
+            title={!authUser ? 'Ana sayfaya dön' : 'Rota görünümüne dön'}
             className="flex items-center gap-2 text-left cursor-pointer shrink-0 min-w-0"
           >
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#1E4D3B] text-white shrink-0">
@@ -151,11 +161,12 @@ export function WorkspaceHeader({
               isCloudAuthConfigured && (
                 <button
                   type="button"
-                  onClick={onOpenAuthLanding}
+                  onClick={onOpenAuthModal}
+                  aria-label="Hesabına giriş yap"
                   className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-[#1E4D3B] bg-white border border-[#1E4D3B]/35 hover:border-[#1E4D3B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden xs:inline">Giriş Yap</span>
+                  <LogIn className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">Giriş Yap</span>
                 </button>
               )
             )}
@@ -181,7 +192,7 @@ export function WorkspaceHeader({
               <span className="lg:hidden">Yeni Rota</span>
             </button>
 
-            {authUser && (
+            {authUser ? (
               <button
                 type="button"
                 onClick={onSignOut}
@@ -191,13 +202,23 @@ export function WorkspaceHeader({
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onBackToLanding}
+                title="Ana sayfaya dön"
+                aria-label="Ana sayfaya dön"
+                className="p-2 text-[#57534E] hover:text-[#1E4D3B] bg-white border border-[#E5E0D8] hover:border-[#1E4D3B]/45 rounded-lg transition-colors shrink-0 cursor-pointer"
+              >
+                <Home className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
             )}
           </div>
         </div>
       </header>
 
       {/* Mobile View Switcher */}
-      <div className="no-print md:hidden sticky top-[60px] z-40 border-b border-[#E5E0D8] bg-white/95 backdrop-blur-sm px-3 py-2">
+      <div className="no-print md:hidden sticky top-[60px] sm:top-16 z-40 border-b border-[#E5E0D8] bg-white/95 backdrop-blur-sm px-3 py-2">
         <div
           role="tablist"
           aria-label="Mobil görünüm seçici"

@@ -5,7 +5,10 @@ import {
   type TripPlan,
 } from '../../../domain/entities/trip';
 import { getPackingProgress } from '../../../domain/services/packingEngine';
-import { formatDateLongTr } from '../../../domain/utils/dateUtils';
+import {
+  formatDateLongTr,
+  formatTripDateRangeTr,
+} from '../../../domain/utils/dateUtils';
 import {
   getCategoryLabel,
   getDayColor,
@@ -48,8 +51,10 @@ export function PrintableTripCard({
   );
 
   const formattedDate = useMemo(
-    () => formatDateLongTr(trip.createdAt),
-    [trip.createdAt],
+    () =>
+      formatTripDateRangeTr(trip.startDate, trip.endDate) ??
+      formatDateLongTr(trip.createdAt),
+    [trip.startDate, trip.endDate, trip.createdAt],
   );
 
   return (
@@ -170,7 +175,9 @@ export function PrintableTripCard({
                                 {getCategoryLabel(stop.category)}
                                 {stop.verificationStatus === 'verified'
                                   ? ' · Haritada ✓'
-                                  : ' · Konum bulunamadı'}
+                                  : stop.verificationStatus === 'pending'
+                                    ? ' · Konum aranıyor'
+                                    : ' · Konum bulunamadı'}
                               </div>
                             </td>
                             <td className="py-2 pr-3 text-right font-mono-tabular text-[#57534E] whitespace-nowrap">

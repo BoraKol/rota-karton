@@ -24,7 +24,10 @@ import {
   validateTripParameters,
 } from '../../../domain/services/inputGuard';
 import { PII_LABELS, scrubPii } from '../../../domain/services/piiScrubber';
-import { getTodayIsoDate } from '../../../domain/utils/dateUtils';
+import {
+  getTodayIsoDate,
+  inferSeasonFromIsoDate,
+} from '../../../domain/utils/dateUtils';
 
 interface TripSetupModalProps {
   isOpen: boolean;
@@ -66,7 +69,10 @@ export function TripSetupModal({
   ]);
   const [customThemeInput, setCustomThemeInput] = useState('');
 
-  const [season, setSeason] = useState<Season>('İlkbahar');
+  const [season, setSeason] = useState<Season>(() =>
+    inferSeasonFromIsoDate(getTodayIsoDate()),
+  );
+  const [seasonTouched, setSeasonTouched] = useState(false);
   const [weatherConditions, setWeatherConditions] = useState<WeatherCondition[]>([
     'Güneşli',
     'Serin/Rüzgarlı',
@@ -370,7 +376,13 @@ export function TripSetupModal({
                   id="setup-start-date"
                   type="date"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onChange={(e) => {
+                    const nextDate = e.target.value;
+                    setStartDate(nextDate);
+                    if (!seasonTouched && nextDate) {
+                      setSeason(inferSeasonFromIsoDate(nextDate));
+                    }
+                  }}
                   className="w-full px-3 py-2.5 text-sm bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#1E4D3B] font-mono-tabular"
                 />
                 <p className="text-[11px] text-[#78716C]">
@@ -655,7 +667,10 @@ export function TripSetupModal({
                       key={s}
                       type="button"
                       aria-pressed={season === s}
-                      onClick={() => setSeason(s)}
+                      onClick={() => {
+                        setSeason(s);
+                        setSeasonTouched(true);
+                      }}
                       className={`px-2.5 py-1.5 text-xs font-medium rounded-md border cursor-pointer ${
                         season === s
                           ? 'bg-[#1E4D3B] text-white border-[#1E4D3B]'
