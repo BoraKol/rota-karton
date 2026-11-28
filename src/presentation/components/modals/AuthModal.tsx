@@ -84,8 +84,8 @@ export function AuthModal({
       return;
     }
 
-    if (password.length < 6) {
-      const msg = 'Şifren en az 6 karakter uzunluğunda olmalıdır.';
+    if (password.length < 8) {
+      const msg = 'Şifren en az 8 karakter uzunluğunda olmalıdır.';
       setAuthError(msg);
       toast.warning(msg);
       return;
@@ -326,8 +326,8 @@ export function AuthModal({
                     authTab === 'signup' ? 'new-password' : 'current-password'
                   }
                   required
-                  minLength={6}
-                  placeholder="En az 6 karakter"
+                  minLength={8}
+                  placeholder="En az 8 karakter"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-9 pr-3.5 py-2.5 text-sm bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#1E4D3B]"
@@ -350,7 +350,7 @@ export function AuthModal({
                     type="password"
                     autoComplete="new-password"
                     required
-                    minLength={6}
+                    minLength={8}
                     placeholder="Şifreni tekrar yaz"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}

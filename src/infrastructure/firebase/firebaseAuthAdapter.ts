@@ -40,7 +40,8 @@ export function mapAuthErrorMessage(error: unknown): string {
     case 'auth/email-already-in-use':
       return 'Bu e-posta adresiyle zaten bir hesap var. "Giriş Yap" sekmesinden devam edebilirsin.';
     case 'auth/weak-password':
-      return 'Şifren en az 6 karakter olmalı.';
+    case 'auth/password-does-not-meet-requirements':
+      return 'Şifren en az 8 karakter olmalı.';
     case 'auth/popup-closed-by-user':
       return 'Google giriş penceresi kapatıldı. Hazır olduğunda tekrar deneyebilirsin.';
     case 'auth/popup-blocked':
