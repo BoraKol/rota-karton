@@ -16,6 +16,62 @@ interface LandingPageProps {
   onAuthSuccess: (user: AuthUser) => void;
 }
 
+const FEATURE_CARDS: ReadonlyArray<{
+  kicker: string;
+  title: string;
+  description: string;
+}> = [
+  {
+    kicker: '01. Harita & 81 İl',
+    title: 'Gerçek Harita Konumları',
+    description:
+      'Türkiye’nin 81 ilinden seçim yap; her durak gerçek konumuyla haritada işaretlenir ve en verimli sıraya dizilir.',
+  },
+  {
+    kicker: '02. Kişisel Tempo',
+    title: 'Sana Özel Esnek Planlama',
+    description:
+      'Ulaşımını, gezi temponu ve ilgi alanlarını hazır seçeneklerden seç veya kendi tercihlerini ekle.',
+  },
+  {
+    kicker: '03. Kişisel Arşiv',
+    title: 'Tarihleriyle Saklanan Rotalar',
+    description:
+      'Geçmiş ve yaklaşan seyahatlerin gezi tarihleriyle hesabında saklanır; istediğin zaman açıp güncelleyebilirsin.',
+  },
+  {
+    kicker: '04. Hava & Bavul',
+    title: 'Hava Durumuna Uyarlanan Bavul',
+    description:
+      'Gideceğin şehrin hava tahminini tek tıkla bavuluna yansıt; gün sayısına göre eksik bırakmadan hazırlan.',
+  },
+];
+
+const HOW_IT_WORKS_STEPS: ReadonlyArray<{
+  step: string;
+  title: string;
+  description: string;
+}> = [
+  {
+    step: 'Adım 01',
+    title: 'Şehrini ve Tarihini Seç',
+    description:
+      '81 il arasından hedefini belirle, tarih aralığını gir, ulaşım ve ilgi alanlarını seç.',
+  },
+  {
+    step: 'Adım 02',
+    title: 'Haritada Sürükle ve Düzenle',
+    description:
+      'Durakları günler arasında taşı, tek durağı alternatifle değiştir; standart, uydu veya arazi görünümünde incele.',
+  },
+  {
+    step: 'Adım 03',
+    title: 'Kaydet & A4 Çıktı Al',
+    description:
+      'Rotanı hesabına kaydet, hava tahminine göre bavulunu tamamla ve yola çık.',
+  },
+];
+
 export function LandingPage({
   authPort,
   onEnterGuestDemo,
@@ -84,14 +140,14 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={() => openAuthModal('login')}
-                  className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[#18181B] hover:text-[#1E4D3B] bg-white border border-[#E5E0D8] hover:border-[#1E4D3B]/45 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[#18181B] bg-white border border-[#E5E0D8] rounded-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#1E4D3B]/45 hover:text-[#1E4D3B] hover:shadow-xs active:translate-y-0 whitespace-nowrap cursor-pointer"
                 >
                   Giriş Yap
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal('signup')}
-                  className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#1E4D3B] hover:bg-[#163A2C] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#1E4D3B] rounded-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#163A2C] hover:shadow-[0_6px_14px_-4px_rgba(30,77,59,0.32)] active:translate-y-0 whitespace-nowrap cursor-pointer"
                 >
                   Kayıt Ol
                 </button>
@@ -100,7 +156,7 @@ export function LandingPage({
               <button
                 type="button"
                 onClick={onEnterGuestDemo}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#1E4D3B] hover:bg-[#163A2C] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#1E4D3B] rounded-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#163A2C] hover:shadow-[0_6px_14px_-4px_rgba(30,77,59,0.32)] active:translate-y-0 whitespace-nowrap cursor-pointer"
               >
                 Planlamaya Başla
               </button>
@@ -110,7 +166,7 @@ export function LandingPage({
       </header>
 
       <main id="top" className="flex-1">
-        {/* Clean, Spacious Editorial Hero — No Heavy Auth Form */}
+        {/* Clean, Spacious Editorial Hero */}
         <section className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-10 pb-14 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
@@ -136,15 +192,18 @@ export function LandingPage({
                 <button
                   type="button"
                   onClick={onEnterGuestDemo}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#1E4D3B] hover:bg-[#163A2C] rounded-xl transition-colors cursor-pointer"
+                  className="group inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#1E4D3B] rounded-xl transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#163A2C] hover:shadow-[0_8px_20px_-6px_rgba(30,77,59,0.38)] active:translate-y-0 cursor-pointer"
                 >
                   <span>Hemen Planlamaya Başla</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <ArrowRight
+                    className="w-4 h-4 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </button>
 
                 <a
-                  href="#ozellikler"
-                  className="inline-flex items-center gap-2 px-4 py-3 text-sm font-medium text-[#57534E] hover:text-[#18181B] transition-colors"
+                  href="#nasil-calisir"
+                  className="inline-flex items-center gap-2 px-4 py-3 text-sm font-medium text-[#57534E] rounded-xl border border-transparent transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[#E5E0D8] hover:bg-white hover:text-[#1E4D3B] hover:shadow-xs active:translate-y-0"
                 >
                   Nasıl Çalışır?
                 </a>
@@ -152,7 +211,7 @@ export function LandingPage({
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative rounded-2xl overflow-hidden border border-[#E5E0D8] bg-[#EFECE6] aspect-[4/3] shadow-xs">
+              <div className="group relative rounded-2xl overflow-hidden border border-[#E5E0D8] bg-[#EFECE6] aspect-[4/3] shadow-xs transition-all duration-300 ease-out hover:border-[#D5CEC2] hover:shadow-[0_14px_30px_-14px_rgba(24,24,27,0.16)]">
                 {!heroImgFailed ? (
                   <img
                     src={heroCartographyImg}
@@ -160,7 +219,7 @@ export function LandingPage({
                     decoding="async"
                     fetchPriority="high"
                     onError={() => setHeroImgFailed(true)}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#F3EFE8] to-[#E5E0D8] text-[#57534E] p-6">
@@ -175,7 +234,7 @@ export function LandingPage({
           </div>
         </section>
 
-        {/* Section 2: Capabilities — Clean End-User Language */}
+        {/* Section 2: Capabilities */}
         <section
           id="ozellikler"
           className="border-t border-[#E5E0D8] bg-white py-14 sm:py-16 lg:py-20"
@@ -195,57 +254,26 @@ export function LandingPage({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-                <article className="bg-[#FAF8F5] border border-[#E5E0D8] rounded-2xl p-5 sm:p-6 space-y-2.5">
-                  <div className="text-xs font-semibold text-[#1E4D3B] font-mono-tabular">
-                    01. Harita &amp; 81 İl
-                  </div>
-                  <h3 className="text-lg font-semibold text-[#18181B]">
-                    Gerçek Harita Konumları
-                  </h3>
-                  <p className="text-sm text-[#57534E] leading-relaxed">
-                    Türkiye’nin 81 ilinden seçim yap; her durak gerçek konumuyla haritada işaretlenir ve en verimli sıraya dizilir.
-                  </p>
-                </article>
-
-                <article className="bg-[#FAF8F5] border border-[#E5E0D8] rounded-2xl p-5 sm:p-6 space-y-2.5">
-                  <div className="text-xs font-semibold text-[#1E4D3B] font-mono-tabular">
-                    02. Kişisel Tempo
-                  </div>
-                  <h3 className="text-lg font-semibold text-[#18181B]">
-                    Sana Özel Esnek Planlama
-                  </h3>
-                  <p className="text-sm text-[#57534E] leading-relaxed">
-                    Ulaşımını, gezi temponu ve ilgi alanlarını hazır seçeneklerden seç veya kendi tercihlerini ekle.
-                  </p>
-                </article>
-
-                <article className="bg-[#FAF8F5] border border-[#E5E0D8] rounded-2xl p-5 sm:p-6 space-y-2.5">
-                  <div className="text-xs font-semibold text-[#1E4D3B] font-mono-tabular">
-                    03. Kişisel Arşiv
-                  </div>
-                  <h3 className="text-lg font-semibold text-[#18181B]">
-                    Tarihleriyle Saklanan Rotalar
-                  </h3>
-                  <p className="text-sm text-[#57534E] leading-relaxed">
-                    Geçmiş ve yaklaşan seyahatlerin gezi tarihleriyle hesabında saklanır; istediğin zaman açıp güncelleyebilirsin.
-                  </p>
-                </article>
-
-                <article className="bg-[#FAF8F5] border border-[#E5E0D8] rounded-2xl p-5 sm:p-6 space-y-2.5">
-                  <div className="text-xs font-semibold text-[#1E4D3B] font-mono-tabular">
-                    04. Hava &amp; Bavul
-                  </div>
-                  <h3 className="text-lg font-semibold text-[#18181B]">
-                    Hava Durumuna Uyarlanan Bavul
-                  </h3>
-                  <p className="text-sm text-[#57534E] leading-relaxed">
-                    Gideceğin şehrin hava tahminini tek tıkla bavuluna yansıt; gün sayısına göre eksik bırakmadan hazırlan.
-                  </p>
-                </article>
+                {FEATURE_CARDS.map((card) => (
+                  <article
+                    key={card.kicker}
+                    className="group bg-[#FAF8F5] border border-[#E5E0D8] rounded-2xl p-5 sm:p-6 space-y-2.5 transition-all duration-200 ease-out hover:-translate-y-1 hover:bg-white hover:border-[#1E4D3B]/35 hover:shadow-[0_12px_24px_-12px_rgba(24,24,27,0.14)]"
+                  >
+                    <div className="text-xs font-semibold text-[#1E4D3B] font-mono-tabular">
+                      {card.kicker}
+                    </div>
+                    <h3 className="text-lg font-semibold text-[#18181B] transition-colors duration-200 group-hover:text-[#1E4D3B]">
+                      {card.title}
+                    </h3>
+                    <p className="text-sm text-[#57534E] leading-relaxed">
+                      {card.description}
+                    </p>
+                  </article>
+                ))}
               </div>
 
-              <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-[#E5E0D8] bg-[#FAF8F5] flex flex-col">
-                <div className="relative flex-1 min-h-[240px] bg-[#EFECE6]">
+              <div className="group lg:col-span-5 rounded-2xl overflow-hidden border border-[#E5E0D8] bg-[#FAF8F5] flex flex-col transition-all duration-200 ease-out hover:-translate-y-1 hover:border-[#1E4D3B]/35 hover:shadow-[0_12px_24px_-12px_rgba(24,24,27,0.14)]">
+                <div className="relative flex-1 min-h-[240px] bg-[#EFECE6] overflow-hidden">
                   {!packingImgFailed ? (
                     <img
                       src={packingFlatlayImg}
@@ -253,7 +281,7 @@ export function LandingPage({
                       loading="lazy"
                       decoding="async"
                       onError={() => setPackingImgFailed(true)}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-sm text-[#57534E] p-6">
@@ -262,7 +290,7 @@ export function LandingPage({
                   )}
                 </div>
                 <div className="p-5 bg-white border-t border-[#E5E0D8] space-y-1">
-                  <p className="text-sm font-semibold text-[#18181B]">
+                  <p className="text-sm font-semibold text-[#18181B] transition-colors duration-200 group-hover:text-[#1E4D3B]">
                     Tek Tıkla A4 Gezi Kartı &amp; Paylaşım
                   </p>
                   <p className="text-xs text-[#57534E] leading-relaxed">
@@ -296,41 +324,22 @@ export function LandingPage({
             </div>
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-5">
-              <div className="bg-white border border-[#E5E0D8] rounded-xl p-5 space-y-2">
-                <span className="text-xs font-semibold text-[#1E4D3B] font-mono-tabular">
-                  Adım 01
-                </span>
-                <h3 className="text-sm font-semibold text-[#18181B]">
-                  Şehrini ve Tarihini Seç
-                </h3>
-                <p className="text-xs text-[#57534E] leading-relaxed">
-                  81 il arasından hedefini belirle, tarih aralığını gir, ulaşım ve ilgi alanlarını seç.
-                </p>
-              </div>
-
-              <div className="bg-white border border-[#E5E0D8] rounded-xl p-5 space-y-2">
-                <span className="text-xs font-semibold text-[#1E4D3B] font-mono-tabular">
-                  Adım 02
-                </span>
-                <h3 className="text-sm font-semibold text-[#18181B]">
-                  Haritada Sürükle ve Düzenle
-                </h3>
-                <p className="text-xs text-[#57534E] leading-relaxed">
-                  Durakları günler arasında taşı, tek durağı alternatifle değiştir; standart, uydu veya arazi görünümünde incele.
-                </p>
-              </div>
-
-              <div className="bg-white border border-[#E5E0D8] rounded-xl p-5 space-y-2">
-                <span className="text-xs font-semibold text-[#1E4D3B] font-mono-tabular">
-                  Adım 03
-                </span>
-                <h3 className="text-sm font-semibold text-[#18181B]">
-                  Kaydet &amp; A4 Çıktı Al
-                </h3>
-                <p className="text-xs text-[#57534E] leading-relaxed">
-                  Rotanı hesabına kaydet, hava tahminine göre bavulunu tamamla ve yola çık.
-                </p>
-              </div>
+              {HOW_IT_WORKS_STEPS.map((item) => (
+                <div
+                  key={item.step}
+                  className="group bg-white border border-[#E5E0D8] rounded-xl p-5 space-y-2 transition-all duration-200 ease-out hover:-translate-y-1 hover:border-[#1E4D3B]/35 hover:shadow-[0_10px_22px_-12px_rgba(24,24,27,0.14)]"
+                >
+                  <span className="text-xs font-semibold text-[#1E4D3B] font-mono-tabular">
+                    {item.step}
+                  </span>
+                  <h3 className="text-sm font-semibold text-[#18181B] transition-colors duration-200 group-hover:text-[#1E4D3B]">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-[#57534E] leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
