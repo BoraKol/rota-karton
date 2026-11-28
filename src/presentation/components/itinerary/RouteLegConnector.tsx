@@ -119,7 +119,7 @@ export const RouteLegConnector = memo(function RouteLegConnector({
             </div>
 
             <p className="mt-2 pt-1.5 border-t border-white/10 text-[10px] text-[#A8A29E] leading-snug">
-              OSM koordinatlarına göre tahmini varış süresi
+              Konumlara göre tahmini ulaşım süresi
             </p>
           </div>
         )}

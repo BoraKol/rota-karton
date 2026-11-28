@@ -189,7 +189,7 @@ export function validateTripParameters(params: {
         valid: false,
         field: 'messyNotes',
         reason:
-          'Yapıştırdığın notlar gerçek bir şehir gezisi veya mekan listesi gibi görünmüyor. Halüsinasyon üretmemek için lütfen gerçek mekan/semt adları veya gezi istekleri yaz.',
+          'Yazdığın notlar gerçek bir şehir gezisi veya mekan listesi gibi görünmüyor. Lütfen gitmek istediğin mekan, semt veya gezi isteklerini yaz.',
       };
     }
   }

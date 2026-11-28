@@ -251,7 +251,7 @@ export function TripSetupModal({
               Yeni Rota Oluştur
             </h2>
             <p className="text-xs text-[#57534E]">
-              Türkiye’nin 81 ilinden seçim yap; ulaşım, tempo ve temaları dilersen elle özelleştir. Hassas metinler yerel olarak gizlenir.
+              Türkiye’nin 81 ilinden seçim yap; ulaşım, tempo ve temalarını dilediğin gibi belirle.
             </p>
           </div>
           <button
@@ -436,21 +436,17 @@ export function TripSetupModal({
                     <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#C2593F]" />
                     <div>
                       <span className="font-semibold">
-                        Gizlilik Kalkanı devrede ({livePiiPreview.redactionCount} hassas ifade algılandı):
+                        Gizlilik Koruması ({livePiiPreview.redactionCount} hassas bilgi algılandı):
                       </span>{' '}
                       {livePiiPreview.detectedTypes
                         .map((t) => PII_LABELS[t])
                         .join(', ')}{' '}
-                      yapay zekaya gönderilmeden önce tarayıcında otomatik olarak{' '}
-                      <code className="font-mono-tabular font-semibold">
-                        [GİZLENDİ]
-                      </code>{' '}
-                      ile değiştirilecek.
+                      plan oluşturulurken otomatik olarak gizlenecek.
                     </div>
                   </div>
                 ) : (
                   <p className="text-xs text-[#57534E]">
-                    Notlarındaki mekanlar semt yakınlığına göre günlere kümelenir ve her biri OpenStreetMap üzerinden doğrulanır.
+                    Notlarındaki mekanlar semt yakınlığına göre günlere ayrılır ve haritada işaretlenir.
                   </p>
                 )}
 
@@ -719,7 +715,7 @@ export function TripSetupModal({
               onClick={handleManualStart}
               className="text-xs font-medium text-[#57534E] hover:text-[#18181B] underline underline-offset-4 text-left disabled:opacity-40 cursor-pointer"
             >
-              Yapay zekasız boş manuel rota başlat
+              Boş rota ile manuel başla
             </button>
 
             <div className="flex items-center justify-end gap-2">

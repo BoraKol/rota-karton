@@ -66,7 +66,7 @@ export function TripSummaryBar({
           {confirmWipe ? (
             <div className="inline-flex items-center gap-2 text-xs bg-[#C2593F]/10 border border-[#C2593F]/30 rounded-lg px-3 py-1.5">
               <span className="font-medium text-[#9A3412]">
-                Yerel veriler silinsin mi?
+                Mevcut plan sıfırlansın mı?
               </span>
               <button
                 type="button"
@@ -76,7 +76,7 @@ export function TripSummaryBar({
                 }}
                 className="font-semibold text-[#C2593F] hover:underline cursor-pointer"
               >
-                Evet, Sil
+                Evet, Sıfırla
               </button>
               <button
                 type="button"
@@ -93,7 +93,7 @@ export function TripSummaryBar({
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[#78716C] hover:text-[#C2593F] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-              Yerel Önbelleği Sil
+              Planı Sıfırla
             </button>
           )}
         </div>

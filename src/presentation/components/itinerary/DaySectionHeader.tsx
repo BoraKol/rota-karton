@@ -49,8 +49,8 @@ export const DaySectionHeader = memo(function DaySectionHeader({
           onClick={onOptimize}
           title={
             canOptimize
-              ? `${day.dayNumber}. gün duraklarını OSM koordinatlarına göre en verimli sıraya diz ve geçiş sürelerini hesapla`
-              : 'En iyi rota hesaplaması için en az 2 OSM doğrulanmış durak gerekli'
+              ? `${day.dayNumber}. gün duraklarını konumlarına göre en verimli sıraya diz ve geçiş sürelerini hesapla`
+              : 'En iyi rota hesaplaması için haritada bulunan en az 2 durak gerekli'
           }
           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 text-xs font-medium text-[#1E4D3B] bg-[#1E4D3B]/8 hover:bg-[#1E4D3B]/15 disabled:opacity-40 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >

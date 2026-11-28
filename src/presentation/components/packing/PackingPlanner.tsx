@@ -101,7 +101,7 @@ export function PackingPlanner({
   return (
     <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
       <section
-        aria-label="Bavul Kural Parametreleri"
+        aria-label="Bavul Ayarları"
         className="bg-white border border-[#E5E0D8] rounded-xl p-4 sm:p-6 space-y-5"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#E5E0D8]">

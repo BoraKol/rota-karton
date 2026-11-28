@@ -48,7 +48,7 @@ export function mapAuthErrorMessage(error: unknown): string {
     case 'auth/too-many-requests':
       return 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.';
     case 'auth/operation-not-allowed':
-      return 'E-posta/Şifre girişi şu an etkin değil. Google ile giriş yapabilir veya Firebase Authentication ayarlarından bu yöntemi etkinleştirebilirsin.';
+      return 'E-posta/Şifre girişi şu an kullanılamıyor. Google hesabınla hemen giriş yapabilirsin.';
     case 'auth/network-request-failed':
       return 'Kimlik doğrulama sunucusuna ulaşılamadı. İnternet bağlantını kontrol et.';
     default:

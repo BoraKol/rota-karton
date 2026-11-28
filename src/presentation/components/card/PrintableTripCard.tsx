@@ -60,7 +60,7 @@ export function PrintableTripCard({
             Yazdırılabilir A4 Gezi Kartı
           </h2>
           <p className="text-xs text-[#57534E]">
-            Çevrimdışı kullanım için PDF indir veya sunucusuz #plan linkini paylaş.
+            Çevrimdışı kullanım için PDF indir veya tek bağlantıyla paylaş.
           </p>
         </div>
 
@@ -71,7 +71,7 @@ export function PrintableTripCard({
             className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#18181B] bg-[#FAF8F5] border border-[#E5E0D8] hover:border-[#1E4D3B]/50 hover:text-[#1E4D3B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-            Paylaşılabilir Link (#plan)
+            Paylaşım Linkini Kopyala
           </button>
 
           <button
@@ -111,7 +111,7 @@ export function PrintableTripCard({
           <div className="text-left sm:text-right text-xs text-[#57534E] space-y-0.5 shrink-0 font-mono-tabular">
             <div>Tarih: {formattedDate}</div>
             <div>
-              {stats.verifiedStops}/{stats.totalStops} OSM Doğrulamalı Durak
+              {stats.verifiedStops}/{stats.totalStops} Haritada Doğrulanmış Durak
             </div>
           </div>
         </header>
@@ -169,8 +169,8 @@ export function PrintableTripCard({
                                 {stop.neighborhood} ·{' '}
                                 {getCategoryLabel(stop.category)}
                                 {stop.verificationStatus === 'verified'
-                                  ? ' · OSM ✓'
-                                  : ' · Doğrulanamadı'}
+                                  ? ' · Haritada ✓'
+                                  : ' · Konum bulunamadı'}
                               </div>
                             </td>
                             <td className="py-2 pr-3 text-right font-mono-tabular text-[#57534E] whitespace-nowrap">
@@ -245,8 +245,8 @@ export function PrintableTripCard({
         </section>
 
         <footer className="pt-4 border-t border-[#E5E0D8] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#78716C]">
-          <span>RotaKarton · Gizlilik Odaklı Seyahat Çalışma Masası</span>
-          <span>Harita verileri: OpenStreetMap / Nominatim</span>
+          <span>RotaKarton · Kişisel Gezi Kartı</span>
+          <span>Türkiye’nin 81 İli · Seyahat Planlayıcı</span>
         </footer>
       </article>
     </div>

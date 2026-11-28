@@ -228,7 +228,7 @@ export function StopForm({
           className="inline-flex items-center gap-1 px-3.5 py-2 sm:py-1.5 text-xs font-semibold text-white bg-[#1E4D3B] hover:bg-[#163A2C] rounded-lg transition-colors cursor-pointer"
         >
           {mode === 'edit' && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
-          {mode === 'add' ? "Ekle ve OSM'de Doğrula" : 'Kaydet'}
+          {mode === 'add' ? 'Ekle ve Haritada Bul' : 'Kaydet'}
         </button>
       </div>
     </form>

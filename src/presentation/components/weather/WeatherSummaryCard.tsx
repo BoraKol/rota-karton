@@ -175,7 +175,7 @@ export const WeatherSummaryCard = memo(function WeatherSummaryCard({
               type="button"
               disabled={loading}
               aria-label="Hava tahminini yenile"
-              title="Hava tahminini yenile (Open-Meteo)"
+              title="Hava tahminini yenile"
               onClick={refresh}
               className="p-2 sm:p-1.5 text-[#57534E] hover:text-[#18181B] bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg disabled:opacity-40 cursor-pointer"
             >

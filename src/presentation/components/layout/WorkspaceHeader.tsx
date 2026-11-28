@@ -163,12 +163,12 @@ export function WorkspaceHeader({
             <button
               type="button"
               onClick={onCopyShareLink}
-              aria-label="Paylaşılabilir linki kopyala"
-              title="Sunucusuz #plan bağlantısını kopyala"
+              aria-label="Paylaşım bağlantısını kopyala"
+              title="Paylaşım bağlantısını kopyala"
               className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-[#18181B] bg-white border border-[#E5E0D8] hover:border-[#1E4D3B]/50 hover:text-[#1E4D3B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Linkle Paylaş</span>
+              <span className="hidden sm:inline">Paylaş</span>
             </button>
 
             <button

@@ -168,16 +168,16 @@ export const StopCard = memo(function StopCard({
                 {stop.verificationStatus === 'verified' ? (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E4D3B] whitespace-nowrap">
                     <Check className="w-3 h-3" aria-hidden="true" />
-                    OSM Doğrulandı
+                    Haritada Doğrulandı
                   </span>
                 ) : stop.verificationStatus === 'pending' ? (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#57534E] whitespace-nowrap">
                     <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
-                    Doğrulanıyor
+                    Konum Aranıyor
                   </span>
                 ) : (
                   <span className="text-[11px] font-medium text-[#78716C] whitespace-nowrap">
-                    Haritada doğrulanamadı
+                    Haritada bulunamadı
                   </span>
                 )}
               </div>

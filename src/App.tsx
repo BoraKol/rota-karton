@@ -39,6 +39,11 @@ const SavedTripsDrawer = lazy(() =>
     default: m.SavedTripsDrawer,
   })),
 );
+const AuthModal = lazy(() =>
+  import('./presentation/components/modals/AuthModal').then((m) => ({
+    default: m.AuthModal,
+  })),
+);
 
 type MobileRoutePane = 'both' | 'list' | 'map';
 
@@ -77,6 +82,7 @@ export default function App() {
       window.location.hash.startsWith('#plan='),
   );
   const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
+  const [isWorkspaceAuthOpen, setIsWorkspaceAuthOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState<MobileRoutePane>('both');
 
   const handleForceOpenWorkbench = useCallback(() => {
@@ -97,7 +103,7 @@ export default function App() {
 
   const handleManualCloudSave = useCallback(async () => {
     const savedId = await saveTripToCloud(workbench.trip, {
-      onRequireSignIn: () => setGuestWorkbenchOpen(false),
+      onRequireSignIn: () => setIsWorkspaceAuthOpen(true),
     });
     if (savedId) {
       workbench.syncTripId(workbench.trip.id, savedId);
@@ -133,7 +139,7 @@ export default function App() {
           onEnterGuestDemo={() => {
             setGuestWorkbenchOpen(true);
             toast.info(
-              'Misafir çalışma masası açıldı. Rotalarını tarayıcında düzenleyip #plan linkiyle paylaşabilirsin.',
+              'Çalışma masası açıldı. Rotanı düzenleyebilir, bağlantıyla paylaşabilir veya istediğin zaman giriş yapabilirsin.',
             );
           }}
           onAuthSuccess={() => setGuestWorkbenchOpen(true)}
@@ -155,7 +161,7 @@ export default function App() {
         onChangeView={workbench.setActiveView}
         onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
         onSaveToCloud={() => void handleManualCloudSave()}
-        onOpenAuthLanding={() => setGuestWorkbenchOpen(false)}
+        onOpenAuthLanding={() => setIsWorkspaceAuthOpen(true)}
         onCopyShareLink={() => void workbench.copyShareLink()}
         onOpenSetupModal={() => {
           workbench.setSetupExternalError(null);
@@ -313,14 +319,26 @@ export default function App() {
       <footer className="no-print border-t border-[#E5E0D8] bg-[#FAF8F5] py-4 px-4 sm:px-6 mt-8">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-[#78716C]">
           <span>
-            RotaKarton — Gizlilik esaslı kişisel rota arşivi ·{' '}
+            RotaKarton ·{' '}
             {authUser
               ? `Oturum açık: ${authUser.displayName || authUser.email}`
-              : 'Misafir modu (veriler yalnızca tarayıcında)'}
+              : 'Misafir modu'}
           </span>
-          <span>OpenStreetMap · Open-Meteo · 81 İl</span>
+          <span>Türkiye’nin 81 İli · Seyahat Planlayıcı</span>
         </div>
       </footer>
+
+      {isWorkspaceAuthOpen && (
+        <Suspense fallback={null}>
+          <AuthModal
+            isOpen={isWorkspaceAuthOpen}
+            initialTab="login"
+            authPort={authPort}
+            onClose={() => setIsWorkspaceAuthOpen(false)}
+            onAuthSuccess={() => setIsWorkspaceAuthOpen(false)}
+          />
+        </Suspense>
+      )}
 
       {workbench.isSetupOpen && (
         <Suspense fallback={null}>

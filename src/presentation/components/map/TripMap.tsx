@@ -206,8 +206,8 @@ export function TripMap({
     L.control
       .layers(
         {
-          'Standart (OSM)': osmLayer,
-          'Uydu Görüntüsü': satelliteLayer,
+          Standart: osmLayer,
+          Uydu: satelliteLayer,
           Topoğrafik: topoLayer,
         },
         undefined,
@@ -400,7 +400,7 @@ export function TripMap({
 
   return (
     <section
-      aria-label="OpenStreetMap Rota Haritası"
+      aria-label="Rota Haritası"
       className="flex flex-col bg-white border border-[#E5E0D8] rounded-xl overflow-hidden"
     >
       {/* Responsive Map Controls Bar */}
@@ -538,10 +538,10 @@ export function TripMap({
                 aria-hidden="true"
               />
               <p className="text-sm font-semibold text-[#18181B]">
-                Bu görünümde doğrulanmış OSM pini yok
+                Bu görünümde işaretli konum yok
               </p>
               <p className="text-xs text-[#57534E] leading-relaxed">
-                RotaKarton tahmini koordinat yerleştirmez. Durak kartlarından mekan adını düzenleyebilir veya Google Haritalar üzerinden açabilirsiniz.
+                Durak kartlarından mekan adını düzenleyebilir veya Google Haritalar üzerinden açabilirsiniz.
               </p>
             </div>
           </div>

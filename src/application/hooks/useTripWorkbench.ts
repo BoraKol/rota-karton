@@ -135,9 +135,7 @@ export function useTripWorkbench({
   // Announce hash hydration once on mount
   useEffect(() => {
     if (initialLoad.source === 'hash') {
-      toast.success(
-        'Paylaşılan rota #plan bağlantısından yerel olarak yüklendi (sunucuya gönderilmedi).',
-      );
+      toast.success('Paylaşılan rota başarıyla yüklendi.');
     } else if (initialLoad.source === 'hash_invalid') {
       toast.error(
         'Paylaşım bağlantısı bozuk veya eksik görünüyor; örnek Eskişehir rotası açıldı.',
@@ -156,9 +154,9 @@ export function useTripWorkbench({
         onForceOpenWorkbench();
         setActiveDayFilter('all');
         setSelectedStopId(null);
-        toast.success('Bağlantıdaki rota tarayıcında açıldı.');
+        toast.success('Bağlantıdaki rota açıldı.');
       } else {
-        toast.error('Geçersiz #plan bağlantısı okunamadı.');
+        toast.error('Paylaşım bağlantısı okunamadı.');
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -254,11 +252,11 @@ export function useTripWorkbench({
           setVerifyingProgress(null);
           if (verifiedCount === stopsToVerify.length) {
             toast.success(
-              `OpenStreetMap doğrulaması tamamlandı (${verifiedCount}/${stopsToVerify.length} pin).`,
+              `Harita konumları doğrulandı (${verifiedCount}/${stopsToVerify.length} durak).`,
             );
           } else {
             toast.info(
-              `Harita doğrulaması tamamlandı: ${verifiedCount}/${stopsToVerify.length} durak OSM üzerinde doğrulandı.`,
+              `Harita güncellemesi tamamlandı: ${verifiedCount}/${stopsToVerify.length} durak haritada işaretlendi.`,
             );
           }
         }
@@ -304,17 +302,15 @@ export function useTripWorkbench({
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(shareUrl);
-        toast.success(
-          'Paylaşılabilir #plan bağlantısı kopyalandı. Veriler yalnızca URL parçasında taşınır, sunucuya gitmez.',
-        );
+        toast.success('Paylaşım bağlantısı kopyalandı.');
       } else {
         toast.success(
-          'Paylaşılabilir #plan bağlantısı adres çubuğuna eklendi — kopyalayıp paylaşabilirsin.',
+          'Paylaşım bağlantısı adres çubuğuna eklendi — kopyalayıp paylaşabilirsin.',
         );
       }
     } catch {
       toast.success(
-        'Paylaşılabilir #plan bağlantısı adres çubuğuna eklendi — doğrudan kopyalayabilirsin.',
+        'Paylaşım bağlantısı adres çubuğuna eklendi — doğrudan kopyalayabilirsin.',
       );
     }
   }, []);
@@ -329,7 +325,7 @@ export function useTripWorkbench({
     setTrip(createEskisehirDemoTrip());
     setActiveDayFilter('all');
     setSelectedStopId(null);
-    toast.success('Tarayıcıdaki yerel rota ve harita önbelleği temizlendi.');
+    toast.success('Mevcut plan sıfırlandı.');
   }, [cancelVerification, geocoder, weather]);
 
   const organizeWithAi = useCallback(
@@ -344,7 +340,7 @@ export function useTripWorkbench({
             .map((t) => PII_LABELS[t])
             .join(', ');
           toast.warning(
-            `Gizlilik Kalkanı: ${organized.piiReport.redactionCount} hassas ifade (${labels}) yapay zekaya gönderilmeden önce tarayıcıda [GİZLENDİ] olarak maskelendi.`,
+            `Gizlilik Koruması: Notlarındaki ${organized.piiReport.redactionCount} hassas bilgi (${labels}) otomatik olarak gizlendi.`,
           );
         }
 
@@ -384,7 +380,7 @@ export function useTripWorkbench({
         clearWindowHash();
 
         toast.success(
-          `${input.city} rotası düzenlendi! Duraklar OpenStreetMap üzerinde doğrulanıyor...`,
+          `${input.city} rotası hazırlandı! Duraklar haritada işaretleniyor...`,
         );
 
         if (authUser && authUser.emailVerified) {
@@ -529,7 +525,7 @@ export function useTripWorkbench({
     const result = optimizeDayStopsOrder(targetDay.stops, current.transportMode);
     if (result.verifiedCount < 2) {
       toast.info(
-        `${dayNumber}. günde en iyi rota için en az 2 OSM doğrulanmış durak gerekli.`,
+        `${dayNumber}. günde en iyi rota için haritada bulunan en az 2 durak gerekli.`,
       );
       return;
     }
@@ -656,9 +652,7 @@ export function useTripWorkbench({
       }));
 
       if (updatedStopForVerify) {
-        toast.info(
-          'Durak güncellendi, yeni konum OpenStreetMap üzerinde doğrulanıyor...',
-        );
+        toast.info('Durak güncellendi, yeni konum haritada aranıyor...');
         void verifyStopsBatch(
           [{ dayNumber, stop: updatedStopForVerify }],
           current.city,
@@ -708,9 +702,7 @@ export function useTripWorkbench({
       }));
 
       setSelectedStopId(newStop.id);
-      toast.info(
-        `"${draft.placeName}" eklendi, OpenStreetMap üzerinde doğrulanıyor...`,
-      );
+      toast.info(`"${draft.placeName}" eklendi, haritada aranıyor...`);
       void verifyStopsBatch([{ dayNumber, stop: newStop }], city);
     },
     [verifyStopsBatch],
@@ -729,7 +721,7 @@ export function useTripWorkbench({
         prev.packingItems,
       ),
     }));
-    toast.info('Bavul listesi yeni parametrelere göre güncellendi.');
+    toast.info('Bavul listesi güncellendi.');
   }, []);
 
   const syncPackingWeather = useCallback((conditions: WeatherCondition[]) => {
@@ -806,7 +798,7 @@ export function useTripWorkbench({
       ...prev,
       packingItems: generateDeterministicPackingList(prev.packingConfig, []),
     }));
-    toast.success('Bavul listesi varsayılan kurallara sıfırlandı.');
+    toast.success('Bavul listesi sıfırlandı.');
   }, []);
 
   const syncTripId = useCallback((previousId: string, nextId: string) => {

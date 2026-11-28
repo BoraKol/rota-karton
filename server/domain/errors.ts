@@ -26,7 +26,7 @@ export function mapUpstreamAiError(error: unknown): HttpApiError {
   if (raw === 'GEMINI_API_KEY_MISSING') {
     return new HttpApiError(
       503,
-      'Gemini API anahtarı henüz yapılandırılmamış. Sunucu ortam değişkenlerinde GEMINI_API_KEY tanımını kontrol edebilir veya durakları manuel olarak ekleyebilirsiniz.',
+      'Akıllı rota oluşturucu şu an kullanılamıyor. Durakları manuel olarak ekleyebilir veya biraz sonra tekrar deneyebilirsiniz.',
       { code: 'AI_NOT_CONFIGURED' },
     );
   }
@@ -38,7 +38,7 @@ export function mapUpstreamAiError(error: unknown): HttpApiError {
   ) {
     return new HttpApiError(
       403,
-      'Gemini API anahtarı geçersiz veya yetkisiz görünüyor. Lütfen sunucu ortam değişkenlerini kontrol edin.',
+      'Akıllı rota servisine şu an erişilemiyor. Lütfen biraz sonra tekrar deneyin veya durakları manuel ekleyin.',
       { code: 'AI_UNAUTHORIZED' },
     );
   }
@@ -46,7 +46,7 @@ export function mapUpstreamAiError(error: unknown): HttpApiError {
   if (raw.includes('429') || raw.includes('RESOURCE_EXHAUSTED')) {
     return new HttpApiError(
       429,
-      'Gemini API kullanım kotasına ulaşıldı. Biraz bekleyip tekrar deneyebilir veya durakları manuel ekleyebilirsiniz.',
+      'Yoğunluk nedeniyle kısa bir mola verildi. Biraz bekleyip tekrar deneyebilir veya durakları manuel ekleyebilirsiniz.',
       { code: 'AI_RATE_LIMITED' },
     );
   }
