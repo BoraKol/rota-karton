@@ -1,0 +1,40 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global Default-Deny Safety Net
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isVerifiedOwner(userId) {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Private per-user trip JSON snapshot backups
+    match /users/{userId}/trips/{tripId}/snapshot.json {
+      allow read: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(tripId);
+
+      allow create, update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(tripId)
+        && request.resource.size > 0
+        && request.resource.size <= 512 * 1024
+        && request.resource.contentType == 'application/json'
+        && request.resource.metadata.ownerId == request.auth.uid
+        && request.resource.metadata.tripId == tripId;
+
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(tripId);
+    }
+  }
+}

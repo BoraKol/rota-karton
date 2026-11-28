@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build & Output
+dist/
+build/
+coverage/
+.vercel/
+
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+firebase-applet-config.json
+*firebase-adminsdk*.json
+*service-account*.json
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
