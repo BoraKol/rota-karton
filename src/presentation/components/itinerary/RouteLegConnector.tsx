@@ -45,7 +45,7 @@ export const RouteLegConnector = memo(function RouteLegConnector({
           onBlur={onCloseTooltip}
           onClick={onToggleTooltip}
           title={`Tahmini geçiş (${leg.distanceLabel}): Yürüyüş ~${leg.walkMinutes} dk · Araç ile ~${leg.driveMinutes} dk`}
-          className="inline-flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-[#57534E] hover:text-[#1E4D3B] focus-visible:outline-none focus-visible:text-[#1E4D3B] transition-colors cursor-pointer"
+          className="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E5E0D8]/90 text-[11px] font-medium text-[#57534E] hover:bg-white hover:border-[#1E4D3B]/35 hover:text-[#1E4D3B] focus-visible:text-[#1E4D3B] transition-all duration-150 cursor-pointer"
         >
           {leg.primaryMode === 'drive' ? (
             <Car

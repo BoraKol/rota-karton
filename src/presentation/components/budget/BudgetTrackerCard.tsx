@@ -24,6 +24,8 @@ interface BudgetTrackerCardProps {
   onSelectDayFilter?: (day: number | 'all') => void;
 }
 
+const BUDGET_PRESETS_TRY = [1000, 1500, 2500, 4000] as const;
+
 export const BudgetTrackerCard = memo(function BudgetTrackerCard({
   days,
   dailyBudgetTry,
@@ -50,6 +52,7 @@ export const BudgetTrackerCard = memo(function BudgetTrackerCard({
           label: 'Bütçe Aşıldı',
           deltaText: `${formatTry(Math.abs(summary.remainingTry))} aşıldı`,
           textClass: 'text-[#C2593F]',
+          badgeClass: 'bg-[#C2593F]/10 text-[#C2593F]',
           barClass: 'bg-[#C2593F]',
           Icon: AlertTriangle,
         }
@@ -58,6 +61,7 @@ export const BudgetTrackerCard = memo(function BudgetTrackerCard({
             label: 'Sınıra Yakın',
             deltaText: `${formatTry(summary.remainingTry)} kaldı`,
             textClass: 'text-[#B45309]',
+            badgeClass: 'bg-[#B45309]/10 text-[#B45309]',
             barClass: 'bg-[#B45309]',
             Icon: AlertTriangle,
           }
@@ -65,6 +69,7 @@ export const BudgetTrackerCard = memo(function BudgetTrackerCard({
             label: 'Bütçe İçinde',
             deltaText: `${formatTry(summary.remainingTry)} kaldı`,
             textClass: 'text-[#1E4D3B]',
+            badgeClass: 'bg-[#1E4D3B]/10 text-[#1E4D3B]',
             barClass: 'bg-[#1E4D3B]',
             Icon: CheckCircle2,
           };
@@ -75,7 +80,7 @@ export const BudgetTrackerCard = memo(function BudgetTrackerCard({
     <section
       aria-label="Günlük Bütçe ve Maliyet Takibi"
       data-testid="budget-tracker-card"
-      className="mb-4 sm:mb-5 bg-white border border-[#E5E0D8] rounded-xl px-4 sm:px-5 py-3.5"
+      className="mb-4 sm:mb-5 bg-white border border-[#E5E0D8] rounded-xl px-4 sm:px-5 py-3.5 shadow-[0_1px_2px_rgba(24,24,27,0.04)]"
     >
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         {/* Left: Daily Budget Target Input */}
@@ -140,6 +145,33 @@ export const BudgetTrackerCard = memo(function BudgetTrackerCard({
                   ₺/gün
                 </span>
               </div>
+              <div
+                role="group"
+                aria-label="Hızlı günlük bütçe seçenekleri"
+                className="inline-flex items-center gap-1"
+              >
+                {BUDGET_PRESETS_TRY.map((preset) => {
+                  const isCurrent = dailyBudgetTry === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        setIsEditing(false);
+                        setInputValue(String(preset));
+                        onChangeDailyBudget(preset);
+                      }}
+                      className={`px-2 py-0.5 text-[11px] font-mono-tabular font-medium rounded-md border transition-colors cursor-pointer ${
+                        isCurrent
+                          ? 'bg-[#1E4D3B] text-white border-[#1E4D3B]'
+                          : 'bg-[#FAF8F5] text-[#57534E] border-[#EFECE6] hover:border-[#1E4D3B]/40 hover:text-[#1E4D3B]'
+                      }`}
+                    >
+                      {formatTry(preset)}
+                    </button>
+                  );
+                })}
+              </div>
               <span className="text-[11px] text-[#78716C] whitespace-nowrap">
                 {formatDurationShort(summary.totalDurationMin)} aktivite süresi bazlı
               </span>
@@ -172,11 +204,11 @@ export const BudgetTrackerCard = memo(function BudgetTrackerCard({
 
             <div
               data-testid="budget-status-label"
-              className={`inline-flex items-center gap-1 font-semibold whitespace-nowrap ${statusMeta.textClass}`}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${statusMeta.badgeClass}`}
             >
               <StatusIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="font-mono-tabular">{statusMeta.deltaText}</span>
-              <span aria-hidden="true" className="opacity-50">
+              <span aria-hidden="true" className="opacity-45">
                 ·
               </span>
               <span>{statusMeta.label}</span>
@@ -247,10 +279,10 @@ export const BudgetTrackerCard = memo(function BudgetTrackerCard({
                 onClick={() =>
                   onSelectDayFilter?.(isSelected ? 'all' : day.dayNumber)
                 }
-                className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-left transition-all duration-150 cursor-pointer ${
                   isSelected
-                    ? 'bg-[#1E4D3B]/[0.05] border-[#1E4D3B]/40'
-                    : 'bg-[#FAF8F5] border-[#EFECE6] hover:border-[#D6CFC4]'
+                    ? 'bg-[#1E4D3B]/[0.06] border-[#1E4D3B]/45 shadow-xs'
+                    : 'bg-[#FAF8F5] border-[#EFECE6] hover:bg-white hover:border-[#D6CFC4]'
                 }`}
               >
                 <div className="min-w-0">

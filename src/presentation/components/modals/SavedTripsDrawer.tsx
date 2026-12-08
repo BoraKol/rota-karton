@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Calendar,
   Cloud,
@@ -6,6 +6,7 @@ import {
   Loader2,
   MapPin,
   Plus,
+  Search,
   ShieldCheck,
   Trash2,
   X,
@@ -45,6 +46,15 @@ export function SavedTripsDrawer({
 }: SavedTripsDrawerProps) {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredRecords = useMemo(() => {
+    const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
+    if (!q) return records;
+    return records.filter((rec) =>
+      `${rec.trip.title} ${rec.trip.city}`.toLocaleLowerCase('tr-TR').includes(q),
+    );
+  }, [records, searchQuery]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -69,7 +79,7 @@ export function SavedTripsDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[1050] flex justify-end bg-[#18181B]/40 backdrop-blur-[1px]"
+      className="rk-fade-in fixed inset-0 z-[1050] flex justify-end bg-[#18181B]/40 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="saved-trips-title"
@@ -77,7 +87,7 @@ export function SavedTripsDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md bg-white h-[100dvh] border-l border-[#E5E0D8] shadow-2xl flex flex-col">
+      <div className="rk-drawer-in w-full max-w-md bg-white h-[100dvh] border-l border-[#E5E0D8] shadow-2xl flex flex-col">
         <div className="px-5 py-4 border-b border-[#E5E0D8] bg-[#FAF8F5] flex items-start justify-between gap-3 shrink-0">
           <div className="space-y-1">
             <h2
@@ -129,15 +139,52 @@ export function SavedTripsDrawer({
           </button>
         </div>
 
+        {emailVerified && !isLoading && records.length >= 3 && (
+          <div className="px-5 py-2.5 border-b border-[#EFECE6] bg-[#FAF8F5]/60 shrink-0">
+            <div className="relative">
+              <Search
+                className="w-3.5 h-3.5 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                aria-label="Kayıtlı rotalarda ara"
+                placeholder="Şehir veya rota adına göre ara..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-8 pr-8 py-2 text-xs bg-white border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#1E4D3B]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  aria-label="Aramayı temizle"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-[#18181B] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         <div className="flex-1 overflow-y-auto p-5 space-y-3">
           {!emailVerified ? (
             <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-xs text-[#57534E] leading-relaxed">
               Bulutta kayıtlı rotalarını görmek ve yeni rotaları kaydetmek için önce e-posta adresine gönderilen doğrulama bağlantısını onaylaman gerekiyor.
             </div>
           ) : isLoading ? (
-            <div className="py-10 flex flex-col items-center justify-center gap-2 text-xs text-[#57534E]">
-              <Loader2 className="w-5 h-5 animate-spin text-[#1E4D3B]" />
-              <span>Kayıtlı rotaların yükleniyor...</span>
+            <div className="space-y-3" aria-label="Kayıtlı rotalar yükleniyor">
+              {[0, 1, 2].map((idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[#E5E0D8] bg-white p-4 space-y-2.5 animate-pulse"
+                >
+                  <div className="h-4 w-3/4 rounded bg-[#EFECE6]" />
+                  <div className="h-3 w-1/2 rounded bg-[#F5F2EC]" />
+                  <div className="h-3 w-2/5 rounded bg-[#F5F2EC]" />
+                </div>
+              ))}
             </div>
           ) : records.length === 0 ? (
             <div className="py-10 px-4 text-center space-y-2 border border-dashed border-[#D6D0C4] rounded-xl bg-[#FAF8F5]">
@@ -148,8 +195,21 @@ export function SavedTripsDrawer({
                 Yukarıdaki &quot;Mevcut Rotayı Kaydet&quot; butonuna basarak aktif planını gezi tarihleriyle birlikte arşivine ekleyebilirsin.
               </p>
             </div>
+          ) : filteredRecords.length === 0 ? (
+            <div className="py-8 px-4 text-center space-y-2 border border-dashed border-[#D6D0C4] rounded-xl bg-[#FAF8F5]">
+              <p className="text-sm font-semibold text-[#18181B]">
+                Eşleşen rota bulunamadı
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="text-xs font-semibold text-[#1E4D3B] hover:underline cursor-pointer"
+              >
+                Aramayı temizle
+              </button>
+            </div>
           ) : (
-            records.map((record) => {
+            filteredRecords.map((record) => {
               const isCurrent = record.id === currentTripId;
               const stopCount = record.trip.days.reduce(
                 (sum, d) => sum + d.stops.length,
@@ -158,10 +218,10 @@ export function SavedTripsDrawer({
               return (
                 <article
                   key={record.id}
-                  className={`rounded-xl border p-4 transition-colors ${
+                  className={`rounded-xl border p-4 transition-all duration-150 ${
                     isCurrent
-                      ? 'bg-[#1E4D3B]/5 border-[#1E4D3B]/40'
-                      : 'bg-white border-[#E5E0D8] hover:border-[#C9C2B6]'
+                      ? 'bg-[#1E4D3B]/5 border-[#1E4D3B]/40 shadow-xs'
+                      : 'bg-white border-[#E5E0D8] hover:border-[#C9C2B6] hover:shadow-[0_6px_16px_-10px_rgba(24,24,27,0.16)]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">

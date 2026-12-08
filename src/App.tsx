@@ -1,11 +1,14 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, List, Map as MapIcon, Columns2 } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { useAuthSession } from './application/hooks/useAuthSession';
 import { useSavedTrips } from './application/hooks/useSavedTrips';
 import { useTripWorkbench } from './application/hooks/useTripWorkbench';
+import type { StopCategory } from './domain/entities/trip';
 import { DEFAULT_DAILY_BUDGET_TRY } from './domain/services/budgetEngine';
+import { getPackingProgress } from './domain/services/packingEngine';
 import { BudgetTrackerCard } from './presentation/components/budget/BudgetTrackerCard';
+import { ScrollToTopButton } from './presentation/components/common/ScrollToTopButton';
 import { ItineraryTimeline } from './presentation/components/itinerary/ItineraryTimeline';
 import { LandingPage } from './presentation/components/landing/LandingPage';
 import { EmailVerificationBanner } from './presentation/components/layout/EmailVerificationBanner';
@@ -84,6 +87,10 @@ export default function App() {
   const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
   const [isWorkspaceAuthOpen, setIsWorkspaceAuthOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState<MobileRoutePane>('both');
+  const [categoryFilterState, setCategoryFilterState] = useState<{
+    tripId: string;
+    category: StopCategory;
+  } | null>(null);
 
   const handleForceOpenWorkbench = useCallback(() => {
     setGuestWorkbenchOpen(true);
@@ -126,6 +133,62 @@ export default function App() {
     [workbench],
   );
 
+  const activeCategoryFilter =
+    categoryFilterState?.tripId === workbench.trip.id
+      ? categoryFilterState.category
+      : null;
+
+  const handleToggleCategoryFilter = useCallback(
+    (category: StopCategory) => {
+      const currentTripId = workbench.trip.id;
+      setCategoryFilterState((prev) =>
+        prev && prev.tripId === currentTripId && prev.category === category
+          ? null
+          : { tripId: currentTripId, category },
+      );
+    },
+    [workbench.trip.id],
+  );
+
+  const packingProgressPct = useMemo(
+    () => getPackingProgress(workbench.trip.packingItems).percentage,
+    [workbench.trip.packingItems],
+  );
+
+  // Lightweight keyboard shortcuts when no modal/drawer or input is active
+  const isWorkbenchVisible = Boolean(authUser || guestWorkbenchOpen);
+  const anyOverlayOpen =
+    workbench.isSetupOpen || isSavedDrawerOpen || isWorkspaceAuthOpen;
+
+  useEffect(() => {
+    if (!isWorkbenchVisible || anyOverlayOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === '1') {
+        workbench.setActiveView('route');
+      } else if (e.key === '2') {
+        workbench.setActiveView('packing');
+      } else if (e.key === '3') {
+        workbench.setActiveView('card');
+      } else if (e.key === 'Escape') {
+        workbench.setSelectedStopId(null);
+        setCategoryFilterState(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isWorkbenchVisible, anyOverlayOpen, workbench]);
+
   if (!authReady) {
     return (
       <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center text-[#57534E]">
@@ -165,6 +228,7 @@ export default function App() {
         authUser={authUser}
         isCloudAuthConfigured={isCloudAuthConfigured}
         savedTripsCount={savedTrips.length}
+        packingProgressPct={packingProgressPct}
         isSavingToCloud={isSavingToCloud}
         onChangeView={workbench.setActiveView}
         onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
@@ -189,8 +253,10 @@ export default function App() {
       )}
 
       <TripSummaryBar
+        key={workbench.trip.id}
         trip={workbench.trip}
         totalStops={workbench.totalStops}
+        onUpdateMeta={workbench.updateTripMeta}
         onLoadDemo={workbench.loadDemoTrip}
         onWipeBrowserData={workbench.wipeBrowserData}
       />
@@ -264,12 +330,19 @@ export default function App() {
                   selectedStopId={workbench.selectedStopId}
                   swappingStopId={workbench.swappingStopId}
                   activeDayFilter={workbench.activeDayFilter}
+                  activeCategoryFilter={activeCategoryFilter}
+                  onClearDayFilter={() => workbench.setActiveDayFilter('all')}
+                  onClearCategoryFilter={() => setCategoryFilterState(null)}
+                  onUpdateDayTitle={workbench.updateDayTitle}
+                  onAddDay={workbench.addDay}
+                  onRemoveDay={workbench.removeDay}
                   onSelectStop={handleSelectStopFromTimeline}
                   onMoveStop={workbench.moveStop}
                   onOptimizeDayRoute={workbench.optimizeDayRoute}
                   onSwapStop={(dayNum, stop) =>
                     void workbench.swapStop(dayNum, stop)
                   }
+                  onRetryStopLocation={workbench.retryStopLocation}
                   onUpdateStop={workbench.updateStop}
                   onDeleteStop={workbench.deleteStop}
                   onAddManualStop={workbench.addManualStop}
@@ -286,7 +359,9 @@ export default function App() {
                     city={workbench.trip.city}
                     days={workbench.trip.days}
                     activeDayFilter={workbench.activeDayFilter}
+                    activeCategoryFilter={activeCategoryFilter}
                     onChangeDayFilter={workbench.setActiveDayFilter}
+                    onToggleCategoryFilter={handleToggleCategoryFilter}
                     selectedStopId={workbench.selectedStopId}
                     onSelectStop={workbench.setSelectedStopId}
                     verifyingProgress={workbench.verifyingProgress}
@@ -306,6 +381,7 @@ export default function App() {
               items={workbench.trip.packingItems}
               onUpdateConfig={workbench.updatePackingConfig}
               onToggleItem={workbench.togglePackingItem}
+              onToggleCategory={workbench.togglePackingCategory}
               onChangeQuantity={workbench.changePackingQuantity}
               onAddCustomItem={workbench.addCustomPackingItem}
               onDeleteItem={workbench.deletePackingItem}
@@ -325,6 +401,8 @@ export default function App() {
           </Suspense>
         )}
       </main>
+
+      <ScrollToTopButton />
 
       <footer className="no-print border-t border-[#E5E0D8] bg-[#FAF8F5] py-4 px-4 sm:px-6 mt-8">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-[#78716C]">

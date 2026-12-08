@@ -229,6 +229,30 @@ export function LandingPage({
                     </span>
                   </div>
                 )}
+
+                <div className="absolute bottom-3 left-3 right-3 sm:right-auto">
+                  <button
+                    type="button"
+                    onClick={onEnterGuestDemo}
+                    className="group/preview inline-flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#FAF8F5]/95 backdrop-blur-sm border border-[#E5E0D8] hover:border-[#1E4D3B]/45 hover:bg-white shadow-sm hover:shadow-md transition-all duration-200 text-left text-xs cursor-pointer"
+                  >
+                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#1E4D3B] text-white shrink-0">
+                      <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                    <div className="leading-tight">
+                      <div className="font-semibold text-[#18181B] group-hover/preview:text-[#1E4D3B] transition-colors">
+                        Örnek: Eskişehir Rotası
+                      </div>
+                      <div className="text-[11px] text-[#57534E] font-mono-tabular">
+                        3 Gün · 9 Durak · Canlı Hava &amp; Bavul
+                      </div>
+                    </div>
+                    <ArrowRight
+                      className="w-3.5 h-3.5 text-[#1E4D3B] ml-0.5 shrink-0 transition-transform duration-200 group-hover/preview:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -237,7 +261,7 @@ export function LandingPage({
         {/* Section 2: Capabilities */}
         <section
           id="ozellikler"
-          className="border-t border-[#E5E0D8] bg-white py-14 sm:py-16 lg:py-20"
+          className="scroll-mt-20 border-t border-[#E5E0D8] bg-white py-14 sm:py-16 lg:py-20"
         >
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-10">
             <div className="max-w-2xl space-y-2">
@@ -305,10 +329,10 @@ export function LandingPage({
         {/* Section 3: How It Works & Privacy */}
         <section
           id="nasil-calisir"
-          className="border-t border-[#E5E0D8] bg-[#FAF8F5] py-14 sm:py-16"
+          className="scroll-mt-20 border-t border-[#E5E0D8] bg-[#FAF8F5] py-14 sm:py-16"
         >
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <div className="lg:col-span-5 space-y-3" id="gizlilik">
+            <div className="lg:col-span-5 space-y-3 scroll-mt-24" id="gizlilik">
               <p className="text-xs font-semibold text-[#1E4D3B]">
                 Gizlilik Önceliğimiz
               </p>

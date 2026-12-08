@@ -1,9 +1,15 @@
-import { useMemo } from 'react';
-import { Printer, Share2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Check, Copy, Printer, Share2 } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   PACKING_CATEGORY_ORDER,
   type TripPlan,
 } from '../../../domain/entities/trip';
+import {
+  computeTripBudgetSummary,
+  DEFAULT_DAILY_BUDGET_TRY,
+  formatTry,
+} from '../../../domain/services/budgetEngine';
 import { getPackingProgress } from '../../../domain/services/packingEngine';
 import {
   formatDateLongTr,
@@ -24,9 +30,21 @@ export function PrintableTripCard({
   trip,
   onCopyShareLink,
 }: PrintableTripCardProps) {
+  const [copiedText, setCopiedText] = useState(false);
+
   const progress = useMemo(
     () => getPackingProgress(trip.packingItems),
     [trip.packingItems],
+  );
+
+  const budgetSummary = useMemo(
+    () =>
+      computeTripBudgetSummary(
+        trip.days,
+        trip.dailyBudgetTry ?? DEFAULT_DAILY_BUDGET_TRY,
+        'all',
+      ),
+    [trip.days, trip.dailyBudgetTry],
   );
 
   const stats = useMemo(() => {
@@ -57,6 +75,45 @@ export function PrintableTripCard({
     [trip.startDate, trip.endDate, trip.createdAt],
   );
 
+  const handleCopyPlainText = async () => {
+    const lines: string[] = [
+      trip.title,
+      `${trip.city} · ${trip.days.length} Gün · ${formattedDate}`,
+      `Ulaşım: ${trip.transportMode} · Tempo: ${trip.pace}`,
+      `Tahmini Bütçe: ${formatTry(budgetSummary.estimatedTotalTry)} (Hedef: ${formatTry(budgetSummary.targetTotalTry)})`,
+      '',
+    ];
+    for (const day of trip.days) {
+      lines.push(`${day.dayNumber}. Gün — ${day.title}`);
+      if (day.stops.length === 0) {
+        lines.push('  (Planlanmış durak yok)');
+      } else {
+        for (const stop of day.stops) {
+          lines.push(
+            `  • [${TIME_BLOCK_LABELS[stop.timeBlock]}] ${stop.placeName} (${stop.neighborhood}, ~${stop.estimatedDurationMin} dk)${stop.shortTip ? ` — ${stop.shortTip}` : ''}`,
+          );
+        }
+      }
+      lines.push('');
+    }
+    const remainingPacking = trip.packingItems.filter((i) => !i.checked);
+    if (remainingPacking.length > 0) {
+      lines.push(`Bavul Eksikleri (${remainingPacking.length}):`);
+      for (const item of remainingPacking) {
+        lines.push(`  - ${item.name} ×${item.quantity}`);
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopiedText(true);
+      toast.success('Rota özeti düz metin olarak kopyalandı.');
+      window.setTimeout(() => setCopiedText(false), 2000);
+    } catch {
+      toast.error('Metin panoya kopyalanamadı.');
+    }
+  };
+
   return (
     <div className="max-w-4xl mx-auto space-y-5">
       <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-[#E5E0D8] rounded-xl px-4 sm:px-5 py-4">
@@ -70,6 +127,19 @@ export function PrintableTripCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => void handleCopyPlainText()}
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#18181B] bg-[#FAF8F5] border border-[#E5E0D8] hover:border-[#1E4D3B]/50 hover:text-[#1E4D3B] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {copiedText ? (
+              <Check className="w-3.5 h-3.5 text-[#1E4D3B]" aria-hidden="true" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+            {copiedText ? 'Kopyalandı' : 'Metin Kopyala'}
+          </button>
+
           <button
             type="button"
             onClick={onCopyShareLink}
@@ -117,6 +187,10 @@ export function PrintableTripCard({
             <div>Tarih: {formattedDate}</div>
             <div>
               {stats.verifiedStops}/{stats.totalStops} Haritada Doğrulanmış Durak
+            </div>
+            <div>
+              Tahmini Bütçe: {formatTry(budgetSummary.estimatedTotalTry)} / Hedef{' '}
+              {formatTry(budgetSummary.targetTotalTry)}
             </div>
           </div>
         </header>

@@ -29,7 +29,10 @@ import {
   decodeTripFromHash,
   SHARE_HASH_PREFIX,
 } from '../../domain/services/shareLinkCodec';
-import { computeIsoEndDate } from '../../domain/utils/dateUtils';
+import {
+  computeIsoEndDate,
+  isIsoDateString,
+} from '../../domain/utils/dateUtils';
 import { generateEntityId } from '../../domain/utils/textUtils';
 import {
   clearLocalTrip,
@@ -695,6 +698,14 @@ export function useTripWorkbench({
   );
 
   const deleteStop = useCallback((dayNumber: number, stopId: string) => {
+    const current = latestTripRef.current;
+    const targetDay = current.days.find((d) => d.dayNumber === dayNumber);
+    const removedIndex =
+      targetDay?.stops.findIndex((s) => s.id === stopId) ?? -1;
+    const removedStop =
+      removedIndex >= 0 && targetDay ? targetDay.stops[removedIndex] : null;
+    if (!removedStop) return;
+
     setTrip((prev) => ({
       ...prev,
       days: prev.days.map((d) =>
@@ -704,7 +715,25 @@ export function useTripWorkbench({
       ),
     }));
     setSelectedStopId((prev) => (prev === stopId ? null : prev));
-    toast.success('Durak rotadan kaldırıldı.');
+    toast.success(`"${removedStop.placeName}" rotadan kaldırıldı.`, {
+      action: {
+        label: 'Geri Al',
+        onClick: () => {
+          setTrip((prev) => ({
+            ...prev,
+            days: prev.days.map((d) => {
+              if (d.dayNumber !== dayNumber) return d;
+              if (d.stops.some((s) => s.id === removedStop.id)) return d;
+              const restored = [...d.stops];
+              const insertAt = Math.min(removedIndex, restored.length);
+              restored.splice(insertAt, 0, removedStop);
+              return { ...d, stops: restored };
+            }),
+          }));
+          toast.info(`"${removedStop.placeName}" geri yüklendi.`);
+        },
+      },
+    });
   }, []);
 
   const addManualStop = useCallback(
@@ -734,6 +763,33 @@ export function useTripWorkbench({
       setSelectedStopId(newStop.id);
       toast.info(`"${draft.placeName}" eklendi, haritada aranıyor...`);
       void verifyStopsBatch([{ dayNumber, stop: newStop }], city);
+    },
+    [verifyStopsBatch],
+  );
+
+  const retryStopLocation = useCallback(
+    (dayNumber: number, stop: TripStop) => {
+      const city = latestTripRef.current.city;
+      const pendingStop: TripStop = {
+        ...stop,
+        osmSearchQuery: `${stop.placeName}, ${city}`,
+        verificationStatus: 'pending',
+      };
+      setTrip((prev) => ({
+        ...prev,
+        days: prev.days.map((d) =>
+          d.dayNumber !== dayNumber
+            ? d
+            : {
+                ...d,
+                stops: d.stops.map((s) =>
+                  s.id === stop.id ? pendingStop : s,
+                ),
+              },
+        ),
+      }));
+      toast.info(`"${stop.placeName}" haritada tekrar aranıyor...`);
+      void verifyStopsBatch([{ dayNumber, stop: pendingStop }], city);
     },
     [verifyStopsBatch],
   );
@@ -817,12 +873,175 @@ export function useTripWorkbench({
   );
 
   const deletePackingItem = useCallback((itemId: string) => {
+    const current = latestTripRef.current;
+    const removedIdx = current.packingItems.findIndex((i) => i.id === itemId);
+    const removedItem =
+      removedIdx >= 0 ? current.packingItems[removedIdx] : null;
+    if (!removedItem) return;
+
     setTrip((prev) => ({
       ...prev,
       packingItems: prev.packingItems.filter((i) => i.id !== itemId),
     }));
-    toast.info('Eşya bavul listesinden kaldırıldı.');
+    toast.info(`"${removedItem.name}" bavul listesinden kaldırıldı.`, {
+      action: {
+        label: 'Geri Al',
+        onClick: () => {
+          setTrip((prev) => {
+            if (prev.packingItems.some((i) => i.id === removedItem.id)) {
+              return prev;
+            }
+            const restored = [...prev.packingItems];
+            restored.splice(Math.min(removedIdx, restored.length), 0, removedItem);
+            return { ...prev, packingItems: restored };
+          });
+        },
+      },
+    });
   }, []);
+
+  const updateTripMeta = useCallback(
+    (updates: { title?: string; startDate?: string }) => {
+      setTrip((prev) => {
+        const nextTitle =
+          updates.title !== undefined
+            ? updates.title.trim().slice(0, 160) || prev.title
+            : prev.title;
+
+        let nextStartDate = prev.startDate;
+        let nextEndDate = prev.endDate;
+        if (updates.startDate !== undefined && isIsoDateString(updates.startDate)) {
+          nextStartDate = updates.startDate;
+          nextEndDate = computeIsoEndDate(
+            updates.startDate,
+            prev.days.length || prev.daysCount,
+          );
+        }
+
+        return {
+          ...prev,
+          title: nextTitle,
+          startDate: nextStartDate,
+          endDate: nextEndDate,
+        };
+      });
+      toast.success('Rota bilgileri güncellendi.');
+    },
+    [],
+  );
+
+  const updateDayTitle = useCallback((dayNumber: number, nextTitle: string) => {
+    const cleaned = nextTitle.trim().slice(0, 100);
+    if (!cleaned) return;
+    setTrip((prev) => ({
+      ...prev,
+      days: prev.days.map((d) =>
+        d.dayNumber === dayNumber ? { ...d, title: cleaned } : d,
+      ),
+    }));
+    toast.success(`${dayNumber}. gün başlığı güncellendi.`);
+  }, []);
+
+  const addDay = useCallback(() => {
+    const current = latestTripRef.current;
+    if (current.days.length >= 14) {
+      toast.warning('Bir rotada en fazla 14 gün planlayabilirsin.');
+      return;
+    }
+    const nextDayNumber = current.days.length + 1;
+    setTrip((prev) => {
+      if (prev.days.length >= 14) return prev;
+      const num = prev.days.length + 1;
+      const nextDays: TripDay[] = [
+        ...prev.days,
+        { dayNumber: num, title: `${num}. Gün Planı`, stops: [] },
+      ];
+      const nextPackingConfig: PackingConfig = {
+        ...prev.packingConfig,
+        days: nextDays.length,
+      };
+      return {
+        ...prev,
+        daysCount: nextDays.length,
+        endDate: prev.startDate
+          ? computeIsoEndDate(prev.startDate, nextDays.length)
+          : prev.endDate,
+        days: nextDays,
+        packingConfig: nextPackingConfig,
+        packingItems: generateDeterministicPackingList(
+          nextPackingConfig,
+          prev.packingItems,
+        ),
+      };
+    });
+    setActiveDayFilter('all');
+    toast.success(`${nextDayNumber}. gün rotaya eklendi.`);
+  }, []);
+
+  const removeDay = useCallback((dayNumber: number) => {
+    const current = latestTripRef.current;
+    if (current.days.length <= 1) {
+      toast.warning('Rotada en az 1 gün bulunmalıdır.');
+      return;
+    }
+    const previousDays = current.days;
+    const previousEndDate = current.endDate;
+    const previousPackingConfig = current.packingConfig;
+    const previousPackingItems = current.packingItems;
+
+    setTrip((prev) => {
+      if (prev.days.length <= 1) return prev;
+      const remaining = prev.days
+        .filter((d) => d.dayNumber !== dayNumber)
+        .map((d, idx) => ({ ...d, dayNumber: idx + 1 }));
+      const nextPackingConfig: PackingConfig = {
+        ...prev.packingConfig,
+        days: remaining.length,
+      };
+      return {
+        ...prev,
+        daysCount: remaining.length,
+        endDate: prev.startDate
+          ? computeIsoEndDate(prev.startDate, remaining.length)
+          : prev.endDate,
+        days: remaining,
+        packingConfig: nextPackingConfig,
+        packingItems: generateDeterministicPackingList(
+          nextPackingConfig,
+          prev.packingItems,
+        ),
+      };
+    });
+    setActiveDayFilter('all');
+    toast.info(`${dayNumber}. gün rotadan kaldırıldı.`, {
+      action: {
+        label: 'Geri Al',
+        onClick: () => {
+          setTrip((prev) => ({
+            ...prev,
+            daysCount: previousDays.length,
+            endDate: previousEndDate,
+            days: previousDays,
+            packingConfig: previousPackingConfig,
+            packingItems: previousPackingItems,
+          }));
+          toast.success(`${dayNumber}. gün geri yüklendi.`);
+        },
+      },
+    });
+  }, []);
+
+  const togglePackingCategory = useCallback(
+    (category: PackingCategory, checked: boolean) => {
+      setTrip((prev) => ({
+        ...prev,
+        packingItems: prev.packingItems.map((i) =>
+          i.category === category ? { ...i, checked } : i,
+        ),
+      }));
+    },
+    [],
+  );
 
   const resetPacking = useCallback(() => {
     setTrip((prev) => ({
@@ -880,10 +1099,16 @@ export function useTripWorkbench({
     updateStop,
     deleteStop,
     addManualStop,
+    retryStopLocation,
+    updateTripMeta,
+    updateDayTitle,
+    addDay,
+    removeDay,
     updateDailyBudget,
     updatePackingConfig,
     syncPackingWeather,
     togglePackingItem,
+    togglePackingCategory,
     changePackingQuantity,
     addCustomPackingItem,
     deletePackingItem,

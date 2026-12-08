@@ -9,6 +9,8 @@ import {
 interface StopCategoryDonutProps {
   days: TripDay[];
   activeDayFilter: number | 'all';
+  activeCategoryFilter?: StopCategory | null;
+  onToggleCategoryFilter?: (category: StopCategory) => void;
 }
 
 interface CustomTooltipProps {
@@ -34,6 +36,8 @@ function DonutTooltip({ active, payload }: CustomTooltipProps) {
 export const StopCategoryDonut = memo(function StopCategoryDonut({
   days,
   activeDayFilter,
+  activeCategoryFilter = null,
+  onToggleCategoryFilter,
 }: StopCategoryDonutProps) {
   const [hoveredCategory, setHoveredCategory] = useState<StopCategory | null>(
     null,
@@ -43,6 +47,8 @@ export const StopCategoryDonut = memo(function StopCategoryDonut({
     () => computeCategoryDistribution(days, activeDayFilter),
     [days, activeDayFilter],
   );
+
+  const focusedCategory = hoveredCategory ?? activeCategoryFilter;
 
   return (
     <div
@@ -85,11 +91,17 @@ export const StopCategoryDonut = memo(function StopCategoryDonut({
                   if (target) setHoveredCategory(target.category);
                 }}
                 onMouseLeave={() => setHoveredCategory(null)}
+                onClick={(_, index) => {
+                  const target = distribution.items[index];
+                  if (target && onToggleCategoryFilter) {
+                    onToggleCategoryFilter(target.category);
+                  }
+                }}
               >
                 {distribution.items.map((entry) => {
                   const isDimmed =
-                    hoveredCategory !== null &&
-                    hoveredCategory !== entry.category;
+                    focusedCategory !== null &&
+                    focusedCategory !== entry.category;
                   return (
                     <Cell
                       key={entry.category}
@@ -98,6 +110,7 @@ export const StopCategoryDonut = memo(function StopCategoryDonut({
                       style={{
                         transition: 'fill-opacity 160ms ease',
                         outline: 'none',
+                        cursor: onToggleCategoryFilter ? 'pointer' : 'default',
                       }}
                     />
                   );
@@ -148,40 +161,50 @@ export const StopCategoryDonut = memo(function StopCategoryDonut({
 
             <ul
               data-testid="map-category-legend"
-              className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5"
+              className="grid grid-cols-2 sm:grid-cols-3 gap-x-2 gap-y-1"
             >
               {distribution.items.map((item) => {
-                const isHighlighted = hoveredCategory === item.category;
+                const isSelected = activeCategoryFilter === item.category;
+                const isHighlighted = focusedCategory === item.category;
                 const isDimmed =
-                  hoveredCategory !== null && hoveredCategory !== item.category;
+                  focusedCategory !== null && focusedCategory !== item.category;
                 return (
-                  <li
-                    key={item.category}
-                    onMouseEnter={() => setHoveredCategory(item.category)}
-                    onMouseLeave={() => setHoveredCategory(null)}
-                    className={`flex items-center justify-between gap-2 text-xs transition-opacity duration-150 cursor-default ${
-                      isDimmed ? 'opacity-45' : 'opacity-100'
-                    }`}
-                  >
-                    <span className="flex items-center gap-1.5 min-w-0">
-                      <span
-                        aria-hidden="true"
-                        className="w-2.5 h-2.5 rounded-[3px] shrink-0"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span
-                        className={`truncate ${
-                          isHighlighted
-                            ? 'font-semibold text-[#18181B]'
-                            : 'text-[#18181B]'
-                        }`}
-                      >
-                        {item.label}
+                  <li key={item.category}>
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      onMouseEnter={() => setHoveredCategory(item.category)}
+                      onMouseLeave={() => setHoveredCategory(null)}
+                      onClick={() => onToggleCategoryFilter?.(item.category)}
+                      title={`${item.label} duraklarını filtrele`}
+                      className={`w-full flex items-center justify-between gap-2 px-1.5 py-1 rounded-md text-xs transition-all duration-150 ${
+                        onToggleCategoryFilter ? 'cursor-pointer' : 'cursor-default'
+                      } ${
+                        isSelected
+                          ? 'bg-white ring-1 ring-[#1E4D3B]/40 shadow-2xs'
+                          : 'hover:bg-white/80'
+                      } ${isDimmed ? 'opacity-45' : 'opacity-100'}`}
+                    >
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        <span
+                          aria-hidden="true"
+                          className="w-2.5 h-2.5 rounded-[3px] shrink-0"
+                          style={{ backgroundColor: item.color }}
+                        />
+                        <span
+                          className={`truncate ${
+                            isHighlighted
+                              ? 'font-semibold text-[#18181B]'
+                              : 'text-[#18181B]'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
                       </span>
-                    </span>
-                    <span className="text-[11px] text-[#57534E] font-mono-tabular whitespace-nowrap shrink-0">
-                      {item.count} · %{item.percentage}
-                    </span>
+                      <span className="text-[11px] text-[#57534E] font-mono-tabular whitespace-nowrap shrink-0">
+                        {item.count} · %{item.percentage}
+                      </span>
+                    </button>
                   </li>
                 );
               })}

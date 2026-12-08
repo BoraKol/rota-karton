@@ -192,6 +192,24 @@ export function StopForm({
             }
             className="w-full px-2.5 py-2 text-sm bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg font-mono-tabular focus:outline-none focus:border-[#1E4D3B]"
           />
+          <div className="flex items-center gap-1 mt-1.5">
+            {[30, 60, 90, 120].map((mins) => (
+              <button
+                key={mins}
+                type="button"
+                onClick={() =>
+                  setDraft((prev) => ({ ...prev, estimatedDurationMin: mins }))
+                }
+                className={`flex-1 py-0.5 text-[10px] font-mono-tabular font-medium rounded border transition-colors cursor-pointer ${
+                  draft.estimatedDurationMin === mins
+                    ? 'bg-[#1E4D3B] text-white border-[#1E4D3B]'
+                    : 'bg-white text-[#57534E] border-[#E5E0D8] hover:border-[#1E4D3B]/45 hover:text-[#1E4D3B]'
+                }`}
+              >
+                {mins}dk
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

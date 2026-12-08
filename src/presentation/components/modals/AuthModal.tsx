@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
+  Eye,
+  EyeOff,
   Loader2,
   Lock,
   Mail,
@@ -33,6 +35,8 @@ export function AuthModal({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -146,7 +150,7 @@ export function AuthModal({
 
   return (
     <div
-      className="fixed inset-0 z-[1100] flex items-end sm:items-center justify-center bg-[#18181B]/45 backdrop-blur-[2px] sm:p-4"
+      className="rk-fade-in fixed inset-0 z-[1100] flex items-end sm:items-center justify-center bg-[#18181B]/45 backdrop-blur-[2px] sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
@@ -156,7 +160,7 @@ export function AuthModal({
         }
       }}
     >
-      <div className="w-full sm:max-w-md max-h-[92dvh] bg-white border border-[#E5E0D8] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-y-auto">
+      <div className="rk-dialog-in w-full sm:max-w-md max-h-[92dvh] bg-white border border-[#E5E0D8] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-y-auto">
         <div className="p-5 sm:p-7 space-y-5">
           {/* Header */}
           <div className="flex items-start justify-between gap-3">
@@ -311,17 +315,28 @@ export function AuthModal({
             </div>
 
             <div className="space-y-1.5">
-              <label
-                htmlFor="auth-password"
-                className="block text-xs font-semibold text-[#18181B]"
-              >
-                Şifre
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="auth-password"
+                  className="block text-xs font-semibold text-[#18181B]"
+                >
+                  Şifre
+                </label>
+                {authTab === 'signup' && password.length > 0 && (
+                  <span
+                    className={`text-[11px] font-mono-tabular font-medium ${
+                      password.length >= 8 ? 'text-[#1E4D3B]' : 'text-[#78716C]'
+                    }`}
+                  >
+                    {password.length}/8+ karakter
+                  </span>
+                )}
+              </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="auth-password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   autoComplete={
                     authTab === 'signup' ? 'new-password' : 'current-password'
                   }
@@ -330,32 +345,75 @@ export function AuthModal({
                   placeholder="En az 8 karakter"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-9 pr-3.5 py-2.5 text-sm bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#1E4D3B]"
+                  className="w-full pl-9 pr-10 py-2.5 text-sm bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#1E4D3B]"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#78716C] hover:text-[#18181B] rounded-md transition-colors cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
               </div>
             </div>
 
             {authTab === 'signup' && (
               <div className="space-y-1.5">
-                <label
-                  htmlFor="auth-password-confirm"
-                  className="block text-xs font-semibold text-[#18181B]"
-                >
-                  Şifre Tekrar
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="auth-password-confirm"
+                    className="block text-xs font-semibold text-[#18181B]"
+                  >
+                    Şifre Tekrar
+                  </label>
+                  {confirmPassword.length > 0 && (
+                    <span
+                      className={`text-[11px] font-medium ${
+                        password === confirmPassword
+                          ? 'text-[#1E4D3B]'
+                          : 'text-[#C2593F]'
+                      }`}
+                    >
+                      {password === confirmPassword
+                        ? 'Şifreler eşleşiyor'
+                        : 'Şifreler eşleşmiyor'}
+                    </span>
+                  )}
+                </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-[#78716C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="auth-password-confirm"
-                    type="password"
+                    type={showConfirmPassword ? 'text' : 'password'}
                     autoComplete="new-password"
                     required
                     minLength={8}
                     placeholder="Şifreni tekrar yaz"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full pl-9 pr-3.5 py-2.5 text-sm bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#1E4D3B]"
+                    className="w-full pl-9 pr-10 py-2.5 text-sm bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#1E4D3B]"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={
+                      showConfirmPassword
+                        ? 'Şifre tekrarını gizle'
+                        : 'Şifre tekrarını göster'
+                    }
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#78716C] hover:text-[#18181B] rounded-md transition-colors cursor-pointer"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
                 </div>
               </div>
             )}

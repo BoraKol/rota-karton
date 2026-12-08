@@ -1,14 +1,21 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   ChevronLeft,
   ChevronRight,
+  Expand,
   Loader2,
   MapPin,
   Maximize2,
+  Minimize2,
+  Navigation,
 } from 'lucide-react';
-import type { TripDay, TripStop } from '../../../domain/entities/trip';
+import type {
+  StopCategory,
+  TripDay,
+  TripStop,
+} from '../../../domain/entities/trip';
 import {
   getCategoryLabel,
   getDayColor,
@@ -23,7 +30,9 @@ interface TripMapProps {
   city: string;
   days: TripDay[];
   activeDayFilter: number | 'all';
+  activeCategoryFilter?: StopCategory | null;
   onChangeDayFilter: (day: number | 'all') => void;
+  onToggleCategoryFilter?: (category: StopCategory) => void;
   selectedStopId: string | null;
   onSelectStop: (stopId: string) => void;
   verifyingProgress: { current: number; total: number } | null;
@@ -115,7 +124,9 @@ export function TripMap({
   city,
   days,
   activeDayFilter,
+  activeCategoryFilter = null,
   onChangeDayFilter,
+  onToggleCategoryFilter,
   selectedStopId,
   onSelectStop,
   verifyingProgress,
@@ -127,6 +138,7 @@ export function TripMap({
     new Map(),
   );
   const prevSelectedIdRef = useRef<string | null>(null);
+  const [isExpandedHeight, setIsExpandedHeight] = useState(false);
   const onSelectStopRef = useRef(onSelectStop);
   useEffect(() => {
     onSelectStopRef.current = onSelectStop;
@@ -160,9 +172,19 @@ export function TripMap({
   }, [days]);
 
   const visiblePins = useMemo(() => {
-    if (activeDayFilter === 'all') return allVerifiedPins;
-    return allVerifiedPins.filter((pin) => pin.dayNumber === activeDayFilter);
-  }, [allVerifiedPins, activeDayFilter]);
+    return allVerifiedPins.filter((pin) => {
+      if (activeDayFilter !== 'all' && pin.dayNumber !== activeDayFilter) {
+        return false;
+      }
+      if (
+        activeCategoryFilter !== null &&
+        pin.stop.category !== activeCategoryFilter
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [allVerifiedPins, activeDayFilter, activeCategoryFilter]);
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -389,6 +411,15 @@ export function TripMap({
     focusDayPins(nextTargetDay);
   };
 
+  const googleDirectionsUrl = useMemo(() => {
+    if (visiblePins.length < 2) return null;
+    const waypoints = visiblePins
+      .slice(0, 10)
+      .map((p) => `${p.lat.toFixed(6)},${p.lng.toFixed(6)}`)
+      .join('/');
+    return `https://www.google.com/maps/dir/${waypoints}`;
+  }, [visiblePins]);
+
   const handleFitAll = () => {
     if (activeDayFilter !== 'all') {
       onChangeDayFilter('all');
@@ -403,7 +434,7 @@ export function TripMap({
   return (
     <section
       aria-label="Rota Haritası"
-      className="flex flex-col bg-white border border-[#E5E0D8] rounded-xl overflow-hidden"
+      className="flex flex-col bg-white border border-[#E5E0D8] rounded-xl overflow-hidden shadow-[0_1px_2px_rgba(24,24,27,0.04)]"
     >
       {/* Responsive Map Controls Bar */}
       <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 px-3 sm:px-4 py-3 border-b border-[#E5E0D8] bg-[#FAF8F5]/70">
@@ -508,6 +539,23 @@ export function TripMap({
               </button>
             </div>
 
+            {googleDirectionsUrl && (
+              <a
+                href={googleDirectionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={
+                  activeDayFilter === 'all'
+                    ? 'Görünür durakları Google Haritalar yol tarifi olarak aç'
+                    : `${activeDayFilter}. gün duraklarını Google Haritalar yol tarifi olarak aç`
+                }
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 text-xs font-medium text-[#1E4D3B] bg-[#1E4D3B]/8 hover:bg-[#1E4D3B]/15 rounded-md transition-colors whitespace-nowrap shrink-0"
+              >
+                <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Yol Tarifi</span>
+              </a>
+            )}
+
             <button
               type="button"
               data-testid="map-fit-all-btn"
@@ -518,12 +566,33 @@ export function TripMap({
               <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Tümünü Gör</span>
             </button>
+
+            <button
+              type="button"
+              aria-pressed={isExpandedHeight}
+              aria-label={isExpandedHeight ? 'Haritayı küçült' : 'Haritayı büyüt'}
+              title={isExpandedHeight ? 'Haritayı küçült' : 'Haritayı büyüt'}
+              onClick={() => setIsExpandedHeight((prev) => !prev)}
+              className="inline-flex items-center justify-center w-8 h-8 text-[#57534E] bg-white border border-[#E5E0D8] rounded-md hover:border-[#1E4D3B]/50 hover:text-[#1E4D3B] transition-colors shrink-0 cursor-pointer"
+            >
+              {isExpandedHeight ? (
+                <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <Expand className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
       </div>
 
       {/* Live Leaflet Canvas */}
-      <div className="relative w-full h-[300px] sm:h-[380px] lg:h-[calc(100vh-345px)] lg:min-h-[420px]">
+      <div
+        className={`relative w-full transition-[height] duration-200 ${
+          isExpandedHeight
+            ? 'h-[460px] sm:h-[540px] lg:h-[calc(100vh-200px)] lg:min-h-[540px]'
+            : 'h-[300px] sm:h-[380px] lg:h-[calc(100vh-345px)] lg:min-h-[420px]'
+        }`}
+      >
         <div
           ref={mapContainerRef}
           data-testid="rotakarton-leaflet-map"
@@ -554,7 +623,12 @@ export function TripMap({
           <div className="h-[108px] px-4 py-3 border-t border-[#E5E0D8] bg-[#FAF8F5]/70 animate-pulse" />
         }
       >
-        <StopCategoryDonut days={days} activeDayFilter={activeDayFilter} />
+        <StopCategoryDonut
+          days={days}
+          activeDayFilter={activeDayFilter}
+          activeCategoryFilter={activeCategoryFilter}
+          onToggleCategoryFilter={onToggleCategoryFilter}
+        />
       </Suspense>
     </section>
   );

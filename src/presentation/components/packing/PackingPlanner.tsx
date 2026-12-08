@@ -1,5 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Check, Minus, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import {
+  Check,
+  CheckCheck,
+  Minus,
+  Plus,
+  RotateCcw,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import {
   PACKING_CATEGORY_ORDER,
   PACKING_TRANSPORTS,
@@ -19,6 +28,7 @@ interface PackingPlannerProps {
   items: PackingItem[];
   onUpdateConfig: (nextConfig: PackingConfig) => void;
   onToggleItem: (itemId: string) => void;
+  onToggleCategory: (category: PackingCategory, checked: boolean) => void;
   onChangeQuantity: (itemId: string, delta: number) => void;
   onAddCustomItem: (
     name: string,
@@ -29,26 +39,57 @@ interface PackingPlannerProps {
   onResetPacking: () => void;
 }
 
+const QUICK_CUSTOM_SUGGESTIONS: ReadonlyArray<{
+  name: string;
+  category: PackingCategory;
+}> = [
+  { name: 'Kulaklık', category: 'Teknoloji & Şarj' },
+  { name: 'Su matarası', category: 'Temel Hazırlık' },
+  { name: 'Kitap / E-okuyucu', category: 'Temel Hazırlık' },
+  { name: 'Kişisel ilaçlar', category: 'Kişisel Bakım' },
+  { name: 'Fotoğraf makinesi', category: 'Teknoloji & Şarj' },
+  { name: 'Boyun yastığı', category: 'Temel Hazırlık' },
+];
+
 export function PackingPlanner({
   config,
   items,
   onUpdateConfig,
   onToggleItem,
+  onToggleCategory,
   onChangeQuantity,
   onAddCustomItem,
   onDeleteItem,
   onResetPacking,
 }: PackingPlannerProps) {
   const [onlyRemaining, setOnlyRemaining] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [customName, setCustomName] = useState('');
   const [customCategory, setCustomCategory] =
     useState<PackingCategory>('Temel Hazırlık');
   const [customQty, setCustomQty] = useState(1);
 
   const progress = useMemo(() => getPackingProgress(items), [items]);
+  const normalizedSearch = searchQuery.trim().toLocaleLowerCase('tr-TR');
+
+  const availableSuggestions = useMemo(() => {
+    const existing = new Set(
+      items.map((i) => i.name.trim().toLocaleLowerCase('tr-TR')),
+    );
+    return QUICK_CUSTOM_SUGGESTIONS.filter(
+      (s) => !existing.has(s.name.toLocaleLowerCase('tr-TR')),
+    );
+  }, [items]);
 
   const groupedItems = useMemo(() => {
-    const filtered = onlyRemaining ? items.filter((i) => !i.checked) : items;
+    const filtered = items.filter((item) => {
+      if (onlyRemaining && item.checked) return false;
+      if (normalizedSearch) {
+        const hay = `${item.name} ${item.note ?? ''}`.toLocaleLowerCase('tr-TR');
+        if (!hay.includes(normalizedSearch)) return false;
+      }
+      return true;
+    });
     const map = new Map<PackingCategory, PackingItem[]>();
     for (const cat of PACKING_CATEGORY_ORDER) {
       map.set(cat, []);
@@ -62,7 +103,7 @@ export function PackingPlanner({
       category,
       items: map.get(category) ?? [],
     })).filter((group) => group.items.length > 0);
-  }, [items, onlyRemaining]);
+  }, [items, onlyRemaining, normalizedSearch]);
 
   const toggleWeather = (weather: WeatherCondition) => {
     const exists = config.weatherConditions.includes(weather);
@@ -106,7 +147,7 @@ export function PackingPlanner({
     <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
       <section
         aria-label="Bavul Ayarları"
-        className="bg-white border border-[#E5E0D8] rounded-xl p-4 sm:p-6 space-y-5"
+        className="bg-white border border-[#E5E0D8] rounded-xl p-4 sm:p-6 space-y-5 shadow-[0_1px_2px_rgba(24,24,27,0.04)]"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#E5E0D8]">
           <div className="space-y-1">
@@ -311,11 +352,12 @@ export function PackingPlanner({
       </section>
 
       {/* Mobile-Safe Toolbar: Custom Add + Filters */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white border border-[#E5E0D8] rounded-xl p-4">
-        <form
-          onSubmit={handleAddCustom}
-          className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0"
-        >
+      <div className="bg-white border border-[#E5E0D8] rounded-xl p-4 space-y-3 shadow-[0_1px_2px_rgba(24,24,27,0.04)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <form
+            onSubmit={handleAddCustom}
+            className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1 min-w-0"
+          >
           <label htmlFor="custom-pack-item" className="sr-only">
             Özel eşya adı
           </label>
@@ -368,6 +410,31 @@ export function PackingPlanner({
         </form>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="relative flex-1 sm:flex-initial sm:w-44">
+            <Search
+              className="w-3.5 h-3.5 text-[#78716C] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              aria-label="Bavul eşyalarında ara"
+              placeholder="Eşya ara..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-8 pr-7 py-2 text-xs bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#1E4D3B]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label="Aramayı temizle"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#78716C] hover:text-[#18181B] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
           <button
             type="button"
             aria-pressed={onlyRemaining}
@@ -390,45 +457,126 @@ export function PackingPlanner({
             Sıfırla
           </button>
         </div>
+        </div>
+
+        {availableSuggestions.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#F2EFE8]">
+            <span className="text-[11px] font-medium text-[#78716C] mr-1">
+              Hızlı ekle:
+            </span>
+            {availableSuggestions.map((suggestion) => (
+              <button
+                key={suggestion.name}
+                type="button"
+                onClick={() =>
+                  onAddCustomItem(suggestion.name, suggestion.category, 1)
+                }
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#57534E] bg-[#FAF8F5] border border-[#E5E0D8] hover:border-[#1E4D3B]/45 hover:text-[#1E4D3B] hover:bg-white rounded-full transition-colors cursor-pointer"
+              >
+                <Plus className="w-3 h-3" aria-hidden="true" />
+                {suggestion.name}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Categorized Checklist Grid */}
       {groupedItems.length === 0 ? (
-        <div className="bg-white border border-[#E5E0D8] rounded-xl p-10 text-center space-y-2">
+        <div className="bg-white border border-[#E5E0D8] rounded-xl p-10 text-center space-y-2.5 shadow-[0_1px_2px_rgba(24,24,27,0.04)]">
           <div className="w-10 h-10 mx-auto rounded-full bg-[#1E4D3B]/10 text-[#1E4D3B] flex items-center justify-center">
-            <Check className="w-5 h-5" />
+            {normalizedSearch ? (
+              <Search className="w-5 h-5" />
+            ) : (
+              <Check className="w-5 h-5" />
+            )}
           </div>
           <p className="text-base font-semibold text-[#18181B]">
-            Tüm eşyalar bavulda!
+            {normalizedSearch
+              ? `"${searchQuery.trim()}" ile eşleşen eşya bulunamadı`
+              : onlyRemaining
+                ? 'Tüm eşyalar bavulda!'
+                : 'Bavul listesi boş'}
           </p>
           <p className="text-sm text-[#57534E]">
-            Eksik eşya kalmadı. Tüm listeyi görmek için &ldquo;Sadece Eksikleri Göster&rdquo; filtresini kapatabilirsin.
+            {normalizedSearch
+              ? 'Farklı bir kelime deneyebilir veya arama filtresini temizleyebilirsin.'
+              : onlyRemaining
+                ? 'Eksik eşya kalmadı. Tüm listeyi görmek için “Sadece Eksikleri Göster” filtresini kapatabilirsin.'
+                : 'Yukarıdaki alandan özel eşya ekleyebilir veya Sıfırla ile listeyi yeniden oluşturabilirsin.'}
           </p>
+          {normalizedSearch && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1E4D3B] bg-[#1E4D3B]/8 hover:bg-[#1E4D3B]/15 rounded-lg transition-colors cursor-pointer"
+            >
+              Aramayı Temizle
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {groupedItems.map(({ category, items: catItems }) => {
             const catChecked = catItems.filter((i) => i.checked).length;
+            const catAllChecked =
+              catItems.length > 0 && catChecked === catItems.length;
+            const catPct =
+              catItems.length > 0
+                ? Math.round((catChecked / catItems.length) * 100)
+                : 0;
             return (
               <section
                 key={category}
                 aria-label={category}
-                className="bg-white border border-[#E5E0D8] rounded-xl p-4 sm:p-5 space-y-3"
+                className="bg-white border border-[#E5E0D8] rounded-xl p-4 sm:p-5 space-y-3 shadow-[0_1px_2px_rgba(24,24,27,0.04)]"
               >
-                <div className="flex items-baseline justify-between pb-2.5 border-b border-[#E5E0D8]">
-                  <h3 className="text-base font-semibold text-[#18181B]">
-                    {category}
-                  </h3>
-                  <span className="text-xs text-[#57534E] font-mono-tabular">
-                    {catChecked}/{catItems.length}
-                  </span>
+                <div className="space-y-2 pb-2.5 border-b border-[#E5E0D8]">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-semibold text-[#18181B]">
+                      {category}
+                    </h3>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onToggleCategory(category, !catAllChecked)
+                        }
+                        title={
+                          catAllChecked
+                            ? `${category} işaretlerini kaldır`
+                            : `${category} tümünü işaretle`
+                        }
+                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium text-[#57534E] hover:text-[#1E4D3B] hover:bg-[#1E4D3B]/8 rounded-md transition-colors cursor-pointer"
+                      >
+                        <CheckCheck className="w-3 h-3" aria-hidden="true" />
+                        <span>{catAllChecked ? 'Temizle' : 'Tümü'}</span>
+                      </button>
+                      <span
+                        className={`text-xs font-mono-tabular font-semibold ${
+                          catPct === 100 ? 'text-[#1E4D3B]' : 'text-[#57534E]'
+                        }`}
+                      >
+                        {catChecked}/{catItems.length}
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="w-full h-1 bg-[#EFECE6] rounded-full overflow-hidden"
+                  >
+                    <div
+                      className="h-full bg-[#1E4D3B] rounded-full transition-all duration-200"
+                      style={{ width: `${catPct}%` }}
+                    />
+                  </div>
                 </div>
 
                 <ul className="divide-y divide-[#F2EFE8]">
                   {catItems.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-0"
+                      className="flex items-center justify-between gap-3 py-2.5 -mx-2 px-2 rounded-lg hover:bg-[#FAF8F5]/85 transition-colors first:mt-0"
                     >
                       <label className="flex items-start gap-3 flex-1 min-w-0 cursor-pointer">
                         <input

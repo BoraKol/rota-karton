@@ -78,7 +78,7 @@ export const WeatherSummaryCard = memo(function WeatherSummaryCard({
     <section
       aria-label={`${forecast.city} Güncel Hava Tahmini`}
       data-testid="weather-summary-card"
-      className="mb-4 sm:mb-5 bg-white border border-[#E5E0D8] rounded-xl px-4 sm:px-5 py-4"
+      className="mb-4 sm:mb-5 bg-white border border-[#E5E0D8] rounded-xl px-4 sm:px-5 py-4 shadow-[0_1px_2px_rgba(24,24,27,0.04)]"
     >
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         {/* Current Conditions Summary */}
@@ -138,7 +138,7 @@ export const WeatherSummaryCard = memo(function WeatherSummaryCard({
             {forecast.daily.slice(0, 4).map((day, idx) => (
               <div
                 key={day.date}
-                className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#EFECE6] shrink-0"
+                className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#EFECE6] hover:border-[#D6CFC4] hover:bg-white transition-colors shrink-0"
                 title={`${day.label} · Yağış olasılığı %${day.precipProbMax}`}
               >
                 <WeatherVisualIcon
@@ -165,7 +165,7 @@ export const WeatherSummaryCard = memo(function WeatherSummaryCard({
               type="button"
               onClick={() => onSyncPackingWeather(suggestedConditions)}
               title={`Bavul kurallarını güncelle: ${suggestedConditions.join(', ')}`}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-[#1E4D3B] bg-[#1E4D3B]/8 hover:bg-[#1E4D3B]/14 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-[#1E4D3B] bg-[#1E4D3B]/8 hover:bg-[#1E4D3B]/15 active:scale-[0.98] rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Briefcase className="w-3.5 h-3.5" aria-hidden="true" />
               Bavulu Havaya Uyarla

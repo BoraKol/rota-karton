@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -12,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type {
+  StopCategory,
   StopDraft,
   TripDay,
   TripStop,
@@ -22,6 +23,15 @@ import {
   TIME_BLOCK_LABELS,
 } from '../../theme/tripPresentation';
 import { StopForm } from './StopForm';
+
+const CATEGORY_PILL_CLASSES: Readonly<Record<StopCategory, string>> = {
+  KAHVE: 'bg-[#92400E]/10 text-[#92400E]',
+  YEMEK: 'bg-[#C2593F]/10 text-[#9A3412]',
+  GEZI: 'bg-[#1E4D3B]/10 text-[#1E4D3B]',
+  MUZE: 'bg-[#5B21B6]/10 text-[#5B21B6]',
+  DOGA: 'bg-[#15803D]/10 text-[#166534]',
+  ALISVERIS: 'bg-[#1D4ED8]/10 text-[#1E40AF]',
+};
 
 interface StopCardProps {
   city: string;
@@ -42,6 +52,7 @@ interface StopCardProps {
   onCancelEdit: () => void;
   onCommitEdit: (dayNumber: number, stopId: string, draft: StopDraft) => void;
   onSwapStop: (dayNumber: number, stop: TripStop) => void;
+  onRetryStopLocation: (dayNumber: number, stop: TripStop) => void;
   onDeleteStop: (dayNumber: number, stopId: string) => void;
   onMoveStop: (
     sourceDayNumber: number,
@@ -75,6 +86,7 @@ export const StopCard = memo(function StopCard({
   onCancelEdit,
   onCommitEdit,
   onSwapStop,
+  onRetryStopLocation,
   onDeleteStop,
   onMoveStop,
   onDragStartStop,
@@ -83,7 +95,10 @@ export const StopCard = memo(function StopCard({
   onDropOnCard,
   onDragEndStop,
 }: StopCardProps) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const googleMapsUrl = buildGoogleMapsSearchUrl(stop.placeName, city);
+  const categoryPillClass =
+    CATEGORY_PILL_CLASSES[stop.category] ?? 'bg-[#FAF8F5] text-[#57534E]';
 
   return (
     <article
@@ -105,13 +120,14 @@ export const StopCard = memo(function StopCard({
         onDropOnCard();
       }}
       onDragEnd={onDragEndStop}
-      className={`group rounded-xl border transition-all duration-150 ${
+      style={isSelected ? { borderLeftColor: dayColor } : undefined}
+      className={`group rounded-xl border transition-all duration-200 ease-out ${
         isDropTarget
           ? 'border-[#1E4D3B] ring-2 ring-[#1E4D3B]/25 bg-[#1E4D3B]/[0.03]'
           : isSelected
-            ? 'bg-white border-[#1E4D3B] ring-1 ring-[#1E4D3B]/30'
-            : 'bg-white border-[#E5E0D8] hover:border-[#C8C0B4]'
-      } ${isDraggingThis ? 'opacity-50' : 'opacity-100'}`}
+            ? 'bg-white border-[#1E4D3B]/60 border-l-[3px] ring-1 ring-[#1E4D3B]/20 shadow-[0_8px_22px_-12px_rgba(30,77,59,0.28)]'
+            : 'bg-white border-[#E5E0D8] shadow-[0_1px_2px_rgba(24,24,27,0.03)] hover:border-[#C8C0B4] hover:shadow-[0_8px_20px_-14px_rgba(24,24,27,0.18)]'
+      } ${isDraggingThis ? 'opacity-50 scale-[0.99]' : 'opacity-100'}`}
     >
       {isEditing ? (
         <StopForm
@@ -152,31 +168,33 @@ export const StopCard = memo(function StopCard({
             <div className="flex-1 min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-semibold text-[#18181B]">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#FAF8F5] border border-[#EFECE6] text-[11px] font-semibold text-[#18181B]">
                     {TIME_BLOCK_LABELS[stop.timeBlock]}
                   </span>
-                  <span aria-hidden="true">·</span>
-                  <span>{stop.neighborhood}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{getCategoryLabel(stop.category)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono-tabular">
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium ${categoryPillClass}`}
+                  >
+                    {getCategoryLabel(stop.category)}
+                  </span>
+                  <span className="text-[#57534E]">{stop.neighborhood}</span>
+                  <span aria-hidden="true" className="text-[#C8C0B4]">·</span>
+                  <span className="font-mono-tabular text-[#57534E]">
                     {stop.estimatedDurationMin} dk
                   </span>
                 </div>
 
                 {stop.verificationStatus === 'verified' ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E4D3B] whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1E4D3B]/8 text-[11px] font-medium text-[#1E4D3B] whitespace-nowrap">
                     <Check className="w-3 h-3" aria-hidden="true" />
                     Haritada Doğrulandı
                   </span>
                 ) : stop.verificationStatus === 'pending' ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#57534E] whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5E0D8] text-[11px] font-medium text-[#57534E] whitespace-nowrap">
                     <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
                     Konum Aranıyor
                   </span>
                 ) : (
-                  <span className="text-[11px] font-medium text-[#78716C] whitespace-nowrap">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#FAF8F5] text-[11px] font-medium text-[#78716C] whitespace-nowrap">
                     Haritada bulunamadı
                   </span>
                 )}
@@ -212,15 +230,28 @@ export const StopCard = memo(function StopCard({
                       Haritada Göster
                     </button>
                   ) : (
-                    <a
-                      href={googleMapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2 py-1.5 sm:py-1 text-xs font-medium text-[#C2593F] hover:bg-[#C2593F]/8 rounded-md transition-colors whitespace-nowrap"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                      Google Haritalar&apos;da Ara
-                    </a>
+                    <>
+                      {stop.verificationStatus === 'unverified' && (
+                        <button
+                          type="button"
+                          onClick={() => onRetryStopLocation(dayNumber, stop)}
+                          aria-label={`${stop.placeName} konumunu haritada tekrar ara`}
+                          className="inline-flex items-center gap-1 px-2 py-1.5 sm:py-1 text-xs font-medium text-[#1E4D3B] hover:bg-[#1E4D3B]/8 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                          Tekrar Ara
+                        </button>
+                      )}
+                      <a
+                        href={googleMapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2 py-1.5 sm:py-1 text-xs font-medium text-[#C2593F] hover:bg-[#C2593F]/8 rounded-md transition-colors whitespace-nowrap"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                        Google Haritalar&apos;da Ara
+                      </a>
+                    </>
                   )}
 
                   <button
@@ -307,20 +338,48 @@ export const StopCard = memo(function StopCard({
                   <button
                     type="button"
                     aria-label={`${stop.placeName} durağını düzenle`}
-                    onClick={() => onStartEdit(stop.id)}
-                    className="p-2 sm:p-1.5 text-[#57534E] hover:text-[#18181B] hover:bg-[#FAF8F5] rounded-md cursor-pointer"
+                    onClick={() => {
+                      setConfirmDelete(false);
+                      onStartEdit(stop.id);
+                    }}
+                    className="p-2 sm:p-1.5 text-[#57534E] hover:text-[#18181B] hover:bg-[#FAF8F5] rounded-md transition-colors cursor-pointer"
                   >
                     <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
 
-                  <button
-                    type="button"
-                    aria-label={`${stop.placeName} durağını sil`}
-                    onClick={() => onDeleteStop(dayNumber, stop.id)}
-                    className="p-2 sm:p-1.5 text-[#57534E] hover:text-[#C2593F] hover:bg-[#C2593F]/8 rounded-md cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
+                  {confirmDelete ? (
+                    <div className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-md bg-[#C2593F]/10 border border-[#C2593F]/30 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmDelete(false);
+                          onDeleteStop(dayNumber, stop.id);
+                        }}
+                        className="font-semibold text-[#C2593F] hover:underline px-1 py-0.5 cursor-pointer"
+                      >
+                        Sil
+                      </button>
+                      <span aria-hidden="true" className="text-[#C2593F]/40">
+                        ·
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete(false)}
+                        className="text-[#57534E] hover:text-[#18181B] px-1 py-0.5 cursor-pointer"
+                      >
+                        Vazgeç
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-label={`${stop.placeName} durağını sil`}
+                      onClick={() => setConfirmDelete(true)}
+                      className="p-2 sm:p-1.5 text-[#57534E] hover:text-[#C2593F] hover:bg-[#C2593F]/8 rounded-md transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

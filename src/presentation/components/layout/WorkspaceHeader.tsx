@@ -19,6 +19,7 @@ interface WorkspaceHeaderProps {
   authUser: AuthUser | null;
   isCloudAuthConfigured: boolean;
   savedTripsCount: number;
+  packingProgressPct: number;
   isSavingToCloud: boolean;
   onChangeView: (view: WorkspaceView) => void;
   onOpenSavedDrawer: () => void;
@@ -61,6 +62,7 @@ export function WorkspaceHeader({
   authUser,
   isCloudAuthConfigured,
   savedTripsCount,
+  packingProgressPct,
   isSavingToCloud,
   onChangeView,
   onOpenSavedDrawer,
@@ -115,6 +117,17 @@ export function WorkspaceHeader({
               >
                 <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                 {desktopLabel}
+                {id === 'packing' && packingProgressPct > 0 && (
+                  <span
+                    className={`ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] leading-none font-mono-tabular font-semibold ${
+                      activeView === id
+                        ? 'bg-[#1E4D3B]/10 text-[#1E4D3B]'
+                        : 'bg-white/80 text-[#1E4D3B]'
+                    }`}
+                  >
+                    {packingProgressPct === 100 ? '✓' : `%${packingProgressPct}`}
+                  </span>
+                )}
               </button>
             ))}
           </nav>
@@ -185,7 +198,7 @@ export function WorkspaceHeader({
             <button
               type="button"
               onClick={onOpenSetupModal}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-semibold text-white bg-[#1E4D3B] hover:bg-[#163A2C] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-semibold text-white bg-[#1E4D3B] hover:bg-[#163A2C] hover:shadow-[0_4px_12px_-4px_rgba(30,77,59,0.45)] active:scale-[0.98] rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden lg:inline">Yeni Rota / Not Yapıştır</span>
@@ -239,6 +252,17 @@ export function WorkspaceHeader({
             >
               <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{mobileLabel}</span>
+              {id === 'packing' && packingProgressPct > 0 && (
+                <span
+                  className={`px-1 py-0.5 rounded-full text-[10px] leading-none font-mono-tabular font-semibold ${
+                    activeView === id
+                      ? 'bg-white/20 text-white'
+                      : 'bg-[#1E4D3B]/10 text-[#1E4D3B]'
+                  }`}
+                >
+                  {packingProgressPct === 100 ? '✓' : `%${packingProgressPct}`}
+                </span>
+              )}
             </button>
           ))}
         </div>

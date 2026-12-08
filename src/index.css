@@ -19,6 +19,18 @@
   body {
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(30, 77, 59, 0.16);
+    color: #18181B;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1E4D3B;
+    outline-offset: 2px;
   }
 
   h1, h2, .font-editorial {
@@ -33,6 +45,69 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Tactile Modal & Drawer Motion */
+@keyframes rk-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rk-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rk-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.rk-fade-in {
+  animation: rk-fade-in 160ms ease-out both;
+}
+
+.rk-dialog-in {
+  animation: rk-dialog-in 210ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rk-drawer-in {
+  animation: rk-drawer-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Subtle custom scrollbars for overlays & horizontal strips */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D6D0C4;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B8B0A2;
 }
 
 /* Custom Leaflet Editorial Cartography Styling */
@@ -60,6 +135,11 @@
   border: 2.5px solid #FFFFFF;
   box-shadow: 0 3px 10px rgba(24, 24, 27, 0.25);
   transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
+}
+
+.rotakarton-pin:hover {
+  transform: scale(1.12);
+  box-shadow: 0 5px 14px rgba(24, 24, 27, 0.32);
 }
 
 .rotakarton-pin.is-selected {

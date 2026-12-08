@@ -25,6 +25,8 @@ import {
 } from '../../../domain/services/inputGuard';
 import { PII_LABELS, scrubPii } from '../../../domain/services/piiScrubber';
 import {
+  computeIsoEndDate,
+  formatTripDateRangeTr,
   getTodayIsoDate,
   inferSeasonFromIsoDate,
 } from '../../../domain/utils/dateUtils';
@@ -236,7 +238,7 @@ export function TripSetupModal({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center bg-[#18181B]/45 backdrop-blur-[2px] sm:p-4"
+      className="rk-fade-in fixed inset-0 z-[1000] flex items-end sm:items-center justify-center bg-[#18181B]/45 backdrop-blur-[2px] sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="trip-setup-title"
@@ -246,7 +248,7 @@ export function TripSetupModal({
         }
       }}
     >
-      <div className="w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[90dvh] bg-white border border-[#E5E0D8] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div className="rk-dialog-in w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[90dvh] bg-white border border-[#E5E0D8] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
         {/* Sticky Modal Header */}
         <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 sm:py-5 border-b border-[#E5E0D8] bg-[#FAF8F5] shrink-0">
           <div className="space-y-1">
@@ -344,7 +346,7 @@ export function TripSetupModal({
                     </option>
                   ))}
                 </select>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5">
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
                   {QUICK_PROVINCE_SHORTCUTS.map((shortcut) => (
                     <button
                       key={shortcut.province}
@@ -353,10 +355,10 @@ export function TripSetupModal({
                         setCity(shortcut.province);
                         clearErrors();
                       }}
-                      className={`text-[11px] underline underline-offset-2 cursor-pointer ${
+                      className={`px-2 py-0.5 text-[11px] rounded-full border transition-colors cursor-pointer ${
                         city === shortcut.province
-                          ? 'text-[#1E4D3B] font-semibold'
-                          : 'text-[#57534E] hover:text-[#1E4D3B]'
+                          ? 'bg-[#1E4D3B]/10 border-[#1E4D3B]/40 text-[#1E4D3B] font-semibold'
+                          : 'bg-white border-[#E5E0D8] text-[#57534E] hover:border-[#1E4D3B]/40 hover:text-[#1E4D3B]'
                       }`}
                     >
                       {shortcut.label}
@@ -385,8 +387,13 @@ export function TripSetupModal({
                   }}
                   className="w-full px-3 py-2.5 text-sm bg-[#FAF8F5] border border-[#E5E0D8] rounded-lg focus:outline-none focus:border-[#1E4D3B] font-mono-tabular"
                 />
-                <p className="text-[11px] text-[#78716C]">
-                  Tarih aralığı geçmiş rotalarda saklanır.
+                <p className="text-[11px] text-[#57534E] font-mono-tabular">
+                  {startDate
+                    ? formatTripDateRangeTr(
+                        startDate,
+                        computeIsoEndDate(startDate, days),
+                      )
+                    : 'Tarih aralığı geçmiş rotalarda saklanır.'}
                 </p>
               </div>
 
@@ -421,12 +428,19 @@ export function TripSetupModal({
 
             {mode === 'notes' && (
               <div className="space-y-2">
-                <label
-                  htmlFor="setup-messy-notes"
-                  className="block text-xs font-semibold text-[#18181B]"
-                >
-                  Kaydedilen Yerler &amp; Dağınık Notların (Instagram, WhatsApp, Notlar)
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="setup-messy-notes"
+                    className="block text-xs font-semibold text-[#18181B]"
+                  >
+                    Kaydedilen Yerler &amp; Dağınık Notların (Instagram, WhatsApp, Notlar)
+                  </label>
+                  {messyNotes.length > 0 && (
+                    <span className="text-[11px] font-mono-tabular text-[#78716C] shrink-0">
+                      {messyNotes.length}/4000
+                    </span>
+                  )}
+                </div>
                 <textarea
                   id="setup-messy-notes"
                   rows={3}
